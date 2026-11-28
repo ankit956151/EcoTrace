@@ -1,93 +1,91 @@
 @extends('layouts.seller')
 
-@section('page_title', 'Collection Partner Operations')
+@section('title', 'Partner Dashboard — EcoTrace')
+@section('page_title', 'Collection Partner Operations Dashboard')
 
 @section('content')
-<div class="space-y-6">
-    <!-- Partner Verification Alert -->
-    @if($partnerProfile->verification_status === 'pending')
-        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
-            <div class="flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm font-semibold text-amber-800">Partner Documents Under Administrative Review</p>
-                    <p class="text-xs text-amber-700 mt-0.5">Your partner organization account is currently undergoing authorization checks. You can view assignments once administrator approves your profile.</p>
-                </div>
+<div class="space-y-5 sm:space-y-6" data-page="seller-dashboard">
+
+    <div id="verification-notice" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm" role="status">
+        <div class="flex items-start gap-3 text-xs">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <div>
+                <h2 class="font-bold">Compliance verification pending</h2>
+                <p class="text-amber-800 mt-0.5">Upload your State Pollution Control Board authorization and corporate registration so an admin can verify your organization.</p>
             </div>
         </div>
-    @endif
-
-    <!-- Metrics Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Offered Pickups</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['pending_offers'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">Awaiting your acceptance</p>
-        </div>
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Operations</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['active_pickups'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">Scheduled or in-transit</p>
-        </div>
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Completed Pickups</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['completed_pickups'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">Full custody documented</p>
-        </div>
+        <a href="{{ route('seller.documents') }}" class="btn-primary shrink-0 self-start sm:self-auto">Upload documents</a>
     </div>
 
-    <!-- Assigned Pickups Table -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-slate-900">Your Assigned Collection Requests</h3>
-            <span class="text-xs text-slate-500">Authorized View Only</span>
+    <section class="relative overflow-hidden rounded-2xl bg-brand-950 text-white shadow-sm" aria-labelledby="welcome-heading">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background-image: linear-gradient(to right, rgb(163 230 53 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(163 230 53 / 0.06) 1px, transparent 1px); background-size: 40px 40px;"></div>
+        <div class="relative px-6 py-7 sm:px-8 sm:py-9 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+            <div class="md:col-span-7 space-y-3.5">
+                <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-lime-300">
+                    <span class="inline-flex w-2 h-2 rounded-full bg-lime-400" aria-hidden="true"></span>
+                    Partner Operations
+                </p>
+                <h1 id="welcome-heading" data-bind="company-name" class="text-2xl sm:text-4xl font-extrabold tracking-tight font-heading text-white text-balance leading-[1.15]">Loading…</h1>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm text-emerald-100/80">
+                    <span data-bind="verification-badge">{!! (new \Illuminate\Support\HtmlString('<span class="text-emerald-200">Loading…</span>')) !!}</span>
+                    <span>Reg: <span class="font-mono text-emerald-50" data-bind="registration-number">—</span></span>
+                    <span class="hidden sm:inline text-emerald-700" aria-hidden="true">&bull;</span>
+                    <span>Territory: <span data-bind="service-areas">not set</span></span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <a href="{{ route('seller.requests.index') }}" class="btn-accent justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        Assigned requests
+                    </a>
+                    <a href="{{ route('seller.schedule') }}" class="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg text-sm font-semibold text-emerald-100 border border-emerald-800 hover:bg-emerald-900 hover:text-white transition-colors">
+                        Pickup schedule
+                    </a>
+                </div>
+            </div>
+            <div class="md:col-span-5">
+                <div class="rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm p-5 sm:p-6">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-400">Operations snapshot</p>
+                    <dl class="mt-4 grid grid-cols-3 gap-3 divide-x divide-white/10">
+                        <div class="pr-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Open<br>Offers</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-white" data-bind="pending-offers">0</dd>
+                        </div>
+                        <div class="px-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Active<br>Pickups</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-lime-300" data-bind="active-pickups">0</dd>
+                        </div>
+                        <div class="pl-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Completed</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-emerald-300" data-bind="completed-pickups">0</dd>
+                        </div>
+                    </dl>
+                    <a href="{{ route('seller.history') }}" class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-semibold text-emerald-200 hover:text-white transition-colors">
+                        Open collection archive
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
+            </div>
         </div>
+    </section>
 
-        @if($assignedRequests->isEmpty())
-            <div class="text-center py-10 bg-slate-50 rounded-lg border border-dashed border-slate-300">
-                <svg class="mx-auto h-10 w-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
-                <p class="mt-2 text-sm font-semibold text-slate-700">No active pickup assignments yet</p>
-                <p class="text-xs text-slate-500 mt-1">When an administrator allocates an e-waste request in your coverage zone, it will appear here.</p>
+    <div id="seller-stats" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4" aria-busy="true"></div>
+
+    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden" aria-labelledby="assigned-heading">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Dispatch Queue</p>
+                <h2 id="assigned-heading" class="mt-0.5 text-base font-bold text-slate-900 tracking-tight">Assigned collection orders</h2>
             </div>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
-                        <tr>
-                            <th class="py-3 px-3">Reference</th>
-                            <th class="py-3 px-3">Pickup Address</th>
-                            <th class="py-3 px-3">Slot</th>
-                            <th class="py-3 px-3">Items</th>
-                            <th class="py-3 px-3">Status</th>
-                            <th class="py-3 px-3">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 font-medium">
-                        @foreach($assignedRequests as $assignment)
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-3 px-3 font-semibold text-slate-900">{{ $assignment->pickupRequest->reference_no }}</td>
-                                <td class="py-3 px-3">{{ $assignment->pickupRequest->pickup_address }}, {{ $assignment->pickupRequest->pickup_city }}</td>
-                                <td class="py-3 px-3">{{ $assignment->pickupRequest->preferred_date->format('d M') }} ({{ $assignment->pickupRequest->preferred_time_slot }})</td>
-                                <td class="py-3 px-3">{{ $assignment->pickupRequest->items->sum('quantity') }} items</td>
-                                <td class="py-3 px-3">
-                                    <span class="badge-status bg-blue-100 text-blue-800">{{ ucfirst($assignment->status) }}</span>
-                                </td>
-                                <td class="py-3 px-3 space-x-1">
-                                    @if($assignment->status === 'offered')
-                                        <button class="px-2 py-1 bg-emerald-600 text-white rounded text-xs hover:bg-emerald-700 transition">Accept</button>
-                                        <button class="px-2 py-1 bg-slate-200 text-slate-700 rounded text-xs hover:bg-slate-300 transition">Decline</button>
-                                    @else
-                                        <button class="px-2 py-1 bg-slate-800 text-white rounded text-xs hover:bg-slate-900 transition">Record Handover</button>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </div>
+            <a href="{{ route('seller.requests.index') }}" class="text-xs font-bold text-brand-700 hover:text-brand-800 whitespace-nowrap shrink-0">
+                View full queue &rarr;
+            </a>
+        </div>
+        <div id="seller-assignments"></div>
+    </section>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/pages/seller-dashboard.js') }}" defer></script>
+@endpush

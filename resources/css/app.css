@@ -1,20 +1,266 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Custom base enhancements */
 @layer base {
+  :root {
+    --brand-50: #F0FDF4;
+    --brand-100: #DCFCE7;
+    --brand-600: #16A34A;
+    --brand-700: #15803D;
+    --brand-800: #166534;
+    --brand-900: #064E3B;
+
+    --ink-900: #0F172A;
+    --ink-700: #334155;
+    --ink-500: #64748B;
+
+    --surface: #FFFFFF;
+    --surface-muted: #F8FAF9;
+    --border: #E2E8F0;
+
+    --danger-600: #DC2626;
+    --warning-700: #B45309;
+    --info-600: #2563EB;
+
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    --shadow-raised: 0 4px 12px -2px rgb(15 23 42 / 0.12);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-800 antialiased font-sans selection:bg-brand-500 selection:text-white;
+    background-color: var(--surface-muted);
+    color: #172B24;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--ink-900);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand-800);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* Custom UI component classes */
 @layer components {
-  .badge-status {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  /* Layout */
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
-  .card-stat {
-    @apply bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow;
+  .page-content {
+    @apply p-4 sm:p-6 lg:p-8 w-full max-w-[1680px] mx-auto;
   }
+
+  /* Cards */
+  .eco-card {
+    @apply bg-white rounded-xl border border-slate-200/90 shadow-sm transition-all duration-200;
+  }
+  .eco-card-interactive {
+    @apply eco-card hover:border-emerald-300 hover:shadow-md;
+  }
+  .stat-card {
+    @apply bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-3 min-w-0;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap;
+  }
+  .badge-success { @apply bg-emerald-50 text-emerald-800 border border-emerald-200; }
+  .badge-warning { @apply bg-amber-50 text-amber-800 border border-amber-200; }
+  .badge-danger  { @apply bg-rose-50 text-rose-800 border border-rose-200; }
+  .badge-info    { @apply bg-sky-50 text-sky-800 border border-sky-200; }
+  .badge-neutral { @apply bg-slate-100 text-slate-700 border border-slate-200; }
+
+  /* Forms â€” 16px base size to prevent iOS focus zoom */
+  .form-input {
+    @apply w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700 transition;
+  }
+  .form-select {
+    @apply w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700 transition;
+  }
+  .form-label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5;
+  }
+
+  /* Buttons â€” min 44px touch height on the default size */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg text-sm px-4 min-h-[44px] py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none select-none;
+  }
+  .btn-md { @apply btn; }
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-800 shadow-sm shadow-brand-700/20;
+  }
+  .btn-accent {
+    @apply btn bg-lime-300 text-slate-950 font-semibold hover:bg-lime-200 focus-visible:ring-2 focus-visible:ring-lime-400;
+  }
+  .btn-secondary {
+    @apply btn bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200;
+  }
+  .btn-outline {
+    @apply btn bg-transparent border border-slate-300 text-slate-700 hover:bg-slate-50;
+  }
+  .btn-outline-brand {
+    @apply btn bg-transparent border border-brand-700 text-brand-700 hover:bg-brand-50;
+  }
+  .btn-danger {
+    @apply btn bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-2 focus-visible:ring-rose-700 shadow-sm;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-sm {
+    @apply px-3 min-h-[40px] py-1.5 text-xs;
+  }
+  .btn-lg {
+    @apply px-6 py-3.5 text-base font-semibold;
+  }
+
+  /* Alerts (JS hook: [data-dismiss="alert"]) */
+  .alert-box {
+    @apply mb-4 p-4 rounded-xl border flex items-center justify-between gap-3 text-sm font-medium shadow-sm;
+  }
+
+  /* Gallery scroll reveal (initial hidden state; JS adds .gallery-card-visible) */
+  .gallery-card {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .gallery-card-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-card {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Tables */
+  .eco-table-container {
+    @apply overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+  .eco-table {
+    @apply w-full min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700;
+  }
+  .eco-table th {
+    @apply bg-slate-50/80 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-600 border-b border-slate-200 whitespace-nowrap;
+  }
+  .eco-table td {
+    @apply px-4 py-3.5 whitespace-nowrap text-sm border-b border-slate-100;
+  }
+  .eco-table tbody tr {
+    @apply hover:bg-slate-50/60 transition-colors;
+  }
+
+  /* Sidebar scrollbar */
+  .admin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .admin-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+  .admin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .admin-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+  .admin-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+
+  /* Blog article body (no typography plugin â€” hand-rolled) */
+  .article-body {
+    @apply text-slate-700 leading-relaxed text-base;
+  }
+  .article-body > * + * { margin-top: 1.25rem; }
+  .article-body h2 { @apply text-2xl font-bold text-slate-900 mt-8; }
+  .article-body h3 { @apply text-xl font-bold text-slate-900 mt-6; }
+  .article-body ul { @apply list-disc pl-6 space-y-2; }
+  .article-body ol { @apply list-decimal pl-6 space-y-2; }
+  .article-body a { @apply text-brand-700 font-semibold underline underline-offset-2 hover:text-brand-800; }
+  .article-body img { @apply max-w-full h-auto rounded-xl border border-slate-200 my-6; }
+  .article-body pre, .article-body table {
+    @apply overflow-x-auto block max-w-full;
+  }
+  .article-body blockquote {
+    @apply border-l-4 border-brand-700 pl-4 italic text-slate-600;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+}
+
+/* Print: keep only the certificate document on the page */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  #toast-container,
+  .print\:hidden {
+    display: none !important;
+  }
+  .certificate-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .certificate-sheet * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Animated AI Mascot for Chatbot Assistant */
+.eco-bot-float {
+  animation: ecoBotFloat 3s ease-in-out infinite;
+}
+
+.eco-bot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ecoBotBlink 4s ease-in-out infinite;
+}
+
+@keyframes ecoBotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-3px); }
+}
+
+@keyframes ecoBotBlink {
+  0%, 44%, 50%, 100% { transform: scaleY(1); }
+  47%                { transform: scaleY(0.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-bot-float,
+  .eco-bot-eye { animation: none; }
 }

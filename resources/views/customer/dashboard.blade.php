@@ -1,188 +1,110 @@
 @extends('layouts.customer')
 
-@section('title', 'Customer Dashboard')
+@section('title', 'My Account — EcoTrace')
+@section('account-section', 'Overview')
 
 @section('content')
-<div class="space-y-6">
-    <!-- Header banner with CTA -->
-    <div class="bg-gradient-to-r from-emerald-700 to-teal-800 rounded-2xl shadow-md p-6 text-white flex flex-col sm:flex-row items-center justify-between">
-        <div>
-            <h1 class="text-xl sm:text-2xl font-black">Responsible E-Waste Recycling</h1>
-            <p class="text-emerald-100 text-xs sm:text-sm mt-1 max-w-xl">Dispose of obsolete electronics, mobile phones, computers, and batteries safely through authorized collection and certified recycling partners.</p>
-        </div>
-        <button onclick="document.getElementById('new-request-modal').classList.remove('hidden')" class="mt-4 sm:mt-0 px-5 py-2.5 bg-white text-emerald-800 font-bold rounded-xl shadow-lg hover:bg-emerald-50 transition transform hover:-translate-y-0.5 text-xs sm:text-sm">
-            + Request New Pickup
-        </button>
-    </div>
-
-    <!-- Metric Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Pickups Requested</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['total_requests'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">All time submissions</p>
-        </div>
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Pickups In Progress</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['active_requests'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">Assigned or in transit</p>
-        </div>
-        <div class="card-stat">
-            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Completed & Certified</p>
-            <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ $stats['completed_requests'] }}</p>
-            <p class="text-xs text-slate-500 mt-2">Certified safe recycling</p>
-        </div>
-    </div>
-
-    <!-- My Requests History & Tracking -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900">My E-Waste Collection History</h2>
-            <span class="text-xs text-slate-500">Live Timeline</span>
-        </div>
-
-        @if($myRequests->isEmpty())
-            <div class="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-                <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                <h3 class="mt-2 text-sm font-semibold text-slate-800">You haven't created any pickup requests yet</h3>
-                <p class="mt-1 text-xs text-slate-500">Click the button below to schedule your first safe e-waste pickup.</p>
-                <button onclick="document.getElementById('new-request-modal').classList.remove('hidden')" class="mt-4 px-4 py-2 bg-emerald-600 text-white font-semibold text-xs rounded-lg shadow hover:bg-emerald-700 transition">
-                    Create E-Waste Pickup Request
-                </button>
+<div class="space-y-5 sm:space-y-6" data-page="customer-dashboard">
+    <section class="relative overflow-hidden rounded-2xl bg-brand-950 text-white shadow-sm" aria-labelledby="welcome-heading">
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
+             style="background-image: linear-gradient(to right, rgb(163 230 53 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(163 230 53 / 0.06) 1px, transparent 1px); background-size: 40px 40px;"></div>
+        <div class="relative px-6 py-7 sm:px-8 sm:py-9 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+            <div class="md:col-span-7 space-y-3.5">
+                <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-lime-300">
+                    <span class="inline-flex w-2 h-2 rounded-full bg-lime-400" aria-hidden="true"></span>
+                    Generator Dashboard
+                </p>
+                <h1 id="welcome-heading" class="text-2xl sm:text-4xl font-extrabold tracking-tight font-heading text-white text-balance leading-[1.15]">
+                    Welcome back, <span data-bind="customer-name">…</span>
+                </h1>
+                <p class="text-sm sm:text-base text-emerald-100/80 leading-relaxed max-w-md">
+                    Track your pickups, download recycling certificates, and manage everything from one place.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <a href="{{ route('customer.requests.create') }}" class="btn-accent justify-center">Request Collection</a>
+                    <a href="{{ route('customer.history') }}" class="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg text-sm font-semibold text-emerald-100 border border-emerald-800 hover:bg-emerald-900 hover:text-white transition-colors">History &amp; Certificates</a>
+                </div>
             </div>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
-                        <tr>
-                            <th class="py-3 px-3">Reference No</th>
-                            <th class="py-3 px-3">Items</th>
-                            <th class="py-3 px-3">Pickup Location</th>
-                            <th class="py-3 px-3">Date Slot</th>
-                            <th class="py-3 px-3">Status</th>
-                            <th class="py-3 px-3">Assigned Partner</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 font-medium">
-                        @foreach($myRequests as $req)
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-3 px-3 font-semibold text-slate-900">{{ $req->reference_no }}</td>
-                                <td class="py-3 px-3">
-                                    @foreach($req->items as $it)
-                                        <span class="inline-block bg-slate-100 rounded px-1.5 py-0.5 text-xs text-slate-700 mr-1">{{ $it->item_name }} ({{ $it->quantity }})</span>
-                                    @endforeach
-                                </td>
-                                <td class="py-3 px-3">{{ $req->pickup_address }}, {{ $req->pickup_city }}</td>
-                                <td class="py-3 px-3">{{ $req->preferred_date->format('d M Y') }} ({{ $req->preferred_time_slot }})</td>
-                                <td class="py-3 px-3">
-                                    <span class="badge-status bg-emerald-100 text-emerald-800">
-                                        {{ ucfirst(str_replace('_', ' ', $req->current_status)) }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-3 text-slate-500">
-                                    {{ $req->activeAssignment?->partner?->company_name ?? 'Assignment in progress' }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="md:col-span-5">
+                <div class="rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm p-5 sm:p-6">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-400">Account Snapshot</p>
+                    <dl class="mt-4 grid grid-cols-3 gap-3 divide-x divide-white/10">
+                        <div class="pr-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Total<br>Requests</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-white" data-bind="total-requests">0</dd>
+                        </div>
+                        <div class="px-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">In<br>Progress</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-lime-300" data-bind="active-requests">0</dd>
+                        </div>
+                        <div class="pl-3">
+                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Completed</dt>
+                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-emerald-300" data-bind="completed-requests">0</dd>
+                        </div>
+                    </dl>
+                    <a href="{{ route('customer.requests.index') }}" class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-semibold text-emerald-200 hover:text-white transition-colors">
+                        View all my requests
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
             </div>
-        @endif
-    </div>
-</div>
-
-<!-- Modal: New Pickup Request -->
-<div id="new-request-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 class="text-base font-bold text-slate-900">Request E-Waste Pickup</h3>
-            <button onclick="document.getElementById('new-request-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
         </div>
+    </section>
 
-        <form action="{{ route('customer.requests.store') }}" method="POST" class="mt-4 space-y-4">
-            @csrf
+    <div id="customer-stats" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"></div>
 
-            <!-- Item selection -->
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Device Item Details</p>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600">Category</label>
-                        <select name="items[0][category_id]" required class="mt-1 block w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                            @foreach($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600">Item Name</label>
-                        <input type="text" name="items[0][item_name]" placeholder="e.g. Dell Laptop / iPhone" required class="mt-1 block w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 items-start">
+        <section class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden" aria-labelledby="recent-requests-heading">
+            <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Recent Orders</p>
+                    <h2 id="recent-requests-heading" class="mt-0.5 text-base font-bold text-slate-900 tracking-tight">Your Latest Pickups</h2>
+                </div>
+                <a href="{{ route('customer.requests.index') }}" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-800 min-h-[44px] px-2">View All</a>
+            </div>
+            <div id="recent-requests"></div>
+        </section>
+
+        <div class="space-y-5">
+            <section id="certificates-banner" class="hidden rounded-2xl border border-lime-300 bg-lime-50 p-5" aria-labelledby="certificates-heading">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 shrink-0 rounded-xl bg-lime-200 text-lime-900 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="certificates-heading" class="text-sm font-bold text-lime-950 tracking-tight">Certificates Available</h2>
+                        <p class="mt-1 text-xs text-lime-900/90 leading-relaxed"><span data-bind="completed-requests">0</span> completed collection(s) — your recycling certificate is ready to view and print.</p>
+                        <a href="{{ route('customer.history') }}" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-lime-900 hover:text-lime-950 underline underline-offset-2">Open Collection History</a>
                     </div>
                 </div>
+            </section>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600">Quantity</label>
-                        <input type="number" name="items[0][quantity]" value="1" min="1" max="100" required class="mt-1 block w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600">Physical Condition</label>
-                        <select name="items[0][condition]" class="mt-1 block w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                            <option value="scrap">Scrap / Non-working</option>
-                            <option value="repairable">Partially working / Repairable</option>
-                            <option value="working">Fully Functional</option>
-                            <option value="hazardous">Damaged Battery / Swollen</option>
-                        </select>
-                    </div>
+            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5" aria-labelledby="quick-actions-heading">
+                <h2 id="quick-actions-heading" class="text-sm font-bold text-slate-900 tracking-tight">Quick Actions</h2>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    <a href="{{ route('customer.requests.create') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
+                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">+</span>
+                        <span class="text-xs font-bold text-slate-800 leading-snug">New Pickup</span>
+                    </a>
+                    <a href="{{ route('customer.requests.index') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
+                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">≡</span>
+                        <span class="text-xs font-bold text-slate-800 leading-snug">My Requests</span>
+                    </a>
+                    <a href="{{ route('customer.history') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
+                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">✓</span>
+                        <span class="text-xs font-bold text-slate-800 leading-snug">History</span>
+                    </a>
+                    <a href="{{ route('customer.notifications') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
+                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">!</span>
+                        <span class="text-xs font-bold text-slate-800 leading-snug">Notifications</span>
+                    </a>
                 </div>
-            </div>
-
-            <!-- Address and Scheduling -->
-            <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Pickup Address</label>
-                <input type="text" name="pickup_address" value="{{ auth()->user()->address }}" required placeholder="Street address, building, flat number" class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">City</label>
-                    <input type="text" name="pickup_city" value="{{ auth()->user()->city ?? 'Mumbai' }}" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Postal / Pin Code</label>
-                    <input type="text" name="pickup_postal_code" value="{{ auth()->user()->postal_code ?? '400001' }}" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Preferred Date</label>
-                    <input type="date" name="preferred_date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d') }}" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Preferred Time Window</label>
-                    <select name="preferred_time_slot" class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500">
-                        <option value="09:00 - 12:00">Morning (09:00 - 12:00)</option>
-                        <option value="12:00 - 15:00">Afternoon (12:00 - 15:00)</option>
-                        <option value="15:00 - 18:00">Evening (15:00 - 18:00)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Special Instructions (Optional)</label>
-                <textarea name="special_instructions" rows="2" placeholder="e.g. Gate security code, heavy desktop tower" class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-emerald-500 focus:border-emerald-500"></textarea>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
-                <button type="button" onclick="document.getElementById('new-request-modal').classList.add('hidden')" class="px-4 py-2 border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-50 transition">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-md hover:bg-emerald-700 transition">
-                    Submit Pickup Request
-                </button>
-            </div>
-        </form>
+            </section>
+        </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/pages/customer-dashboard.js') }}" defer></script>
+@endpush

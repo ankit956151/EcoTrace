@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'nvidia' => [
+        'api_key' => env('NVIDIA_API_KEY'),
+        'base_url' => env('NVIDIA_BASE_URL', 'https://integrate.api.nvidia.com/v1'),
+        'model' => env('NVIDIA_MODEL', 'nvidia/nemotron-3.5-lightning-30b-a3b'),
+        'max_tokens' => (int) env('NVIDIA_MAX_TOKENS', 500),
+        'temperature' => (float) env('NVIDIA_TEMPERATURE', 0.2),
+    ],
+
 ];

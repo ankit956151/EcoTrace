@@ -2,132 +2,252 @@
 
 ## 1. Purpose and conventions
 
-This document proposes REST endpoints for the Laravel application. Final routes and JSON schemas must match the implemented code. Suggested prefix: `/api/v1`.
+The EcoTrace HTTP API powers the Blade-rendered pages (same-origin `fetch` calls) and any external client. All routes are implemented in `routes/api.php`. The versioned prefix is `/api/v1`; a legacy, unversioned `/api/health` probe also exists.
 
 - Use HTTPS in deployed environments.
-- Use JSON requests/responses for API routes.
-- Use session authentication for a same-origin Blade application; add token authentication only for an actual client requirement.
-- Validate input on the server and authorize every operation against the target resource.
-- Paginate collections and allow-list sort/filter fields.
-- Return stable error shapes and never expose stack traces or private storage URLs in production.
+- Request and response bodies are JSON. File uploads use `multipart/form-data`.
+- Two authentication modes are supported:
+  - **Same-origin browser session** — Laravel session cookie plus `X-CSRF-TOKEN`. Required for browser `fetch` calls.
+  - **Bearer token** — `Authorization: Bearer <token>` for non-browser clients. Browsers never receive or store the token in `localStorage`.
+- Every resource lookup uses a public **UUID**; numeric primary keys are never accepted or returned by API resources.
+- Validate all input on the server and authorize every operation against the target resource.
+- Paginate collections and allow-list filter fields.
+- Return stable envelopes and never expose stack traces or private storage paths in production.
 
-## 2. Response conventions
+## 2. Response envelope
 
-Successful single-resource response:
+The controllers share `App\Http\Controllers\Api\BaseApiController`.
+
+Successful response:
 
 ```json
 {
-  "data": {
-    "id": "123",
-    "reference": "EW-2026-000123",
-    "status": "submitted"
+  "success": true,
+  "message": "Optional human-readable message.",
+  "data": { "uuid": "3af35a22-c4f7-41c6-994b-9549a1a31bdc" }
+}
+```
+
+Paginated response adds a `meta` object:
+
+```json
+{
+  "success": true,
+  "data": [],
+  "meta": {
+    "pagination": {
+      "total": 42,
+      "per_page": 10,
+      "current_page": 1,
+      "last_page": 5,
+      "from": 1,
+      "to": 10
+    }
   }
 }
 ```
 
-Validation error:
+Notifications additionally return `meta.unread_count`.
+
+Error response:
 
 ```json
 {
-  "message": "The given data was invalid.",
+  "success": false,
+  "message": "Invalid authentication token provided."
+}
+```
+
+Validation failure (`422`) keeps Laravel's standard shape:
+
+```json
+{
+  "message": "The items.0.category_uuid field is required.",
   "errors": {
-    "quantity": ["The quantity must be greater than zero."]
+    "items.0.category_uuid": ["The items.0.category_uuid field is required."]
   }
 }
 ```
 
-Example reference values above are illustrative. Do not promise an exact reference format until it is implemented.
+## 3. Authentication
 
-## 3. Proposed endpoints
+### 3.1 Login and tokens
 
-### Authentication and profile
+`POST /api/v1/auth/login` accepts `email`, `password`, optional `device_name`.
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| POST | `/auth/register` | Register account | Public, rate-limited |
-| POST | `/auth/login` | Sign in | Public, rate-limited |
-| POST | `/auth/logout` | Sign out | Authenticated |
-| GET | `/auth/me` | Current profile and permissions | Authenticated |
-| POST | `/auth/forgot-password` | Start reset flow | Public, rate-limited |
-| POST | `/auth/reset-password` | Complete reset flow | Valid reset token |
-| POST | `/auth/email/verification-notification` | Re-send verification email | Authenticated |
-| GET/PATCH | `/profile` | View/update profile | Authenticated; own profile |
+- Rate limit: 5 attempts per minute per email+IP pair (`api-login`).
+- On success the user receives a 64-character opaque token, valid for 30 days.
+- Only `hash('sha256', $token)` is stored in `users.api_token`; the plain token is returned once.
+- A single token per user: logging in again rotates and invalidates the previous token.
+- Web logout and password reset revoke the token.
 
-Laravel's built-in route conventions or installed starter-kit routes may differ; document the actual route map once selected.
+```json
+{
+  "success": true,
+  "message": "Authentication successful.",
+  "data": {
+    "token": "<64-char token>",
+    "token_type": "Bearer",
+    "expires_at": "2026-12-16T10:00:00+00:00",
+    "user": { "uuid": "…", "name": "…", "email": "…", "role": "customer" }
+  }
+}
+```
 
-### Pickup requests
+`POST /api/v1/auth/logout` revokes the current token (Bearer or session). `GET /api/v1/auth/me` returns the current user.
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/requests` | List visible requests | Role-scoped |
-| POST | `/requests` | Create request and items | Generator |
-| GET | `/requests/{id}` | View request timeline and details | Owner or assigned/authorized role |
-| PATCH | `/requests/{id}` | Edit allowed fields for eligible state | Owner/admin by policy |
-| POST | `/requests/{id}/cancel` | Request cancellation | Owner/admin by state rule |
-| GET | `/requests/{id}/history` | View permitted state history | Owner/authorized roles |
-| POST | `/requests/{id}/evidence` | Upload request-related evidence | Authorized user |
+### 3.2 CSRF for session requests
 
-### Partner verification
+Browser calls send the session cookie plus `X-CSRF-TOKEN` (or `_token`). `RequireCsrfForSessionAuth` rejects unsafe methods without a matching token (`419`). Bearer requests are exempt because browsers cannot attach the token cross-site.
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/partners/me` | View own partner profile | Partner |
-| PUT | `/partners/me` | Update profile/capability request | Partner |
-| POST | `/partners/me/documents` | Upload private document | Partner |
-| GET | `/admin/partners` | List/filter partner applications | Admin with permission |
-| POST | `/admin/partners/{id}/review` | Approve/reject/request more info/suspend | Admin reviewer |
-| PATCH | `/admin/partners/{id}/capabilities` | Manage reviewed capability and service area | Admin reviewer |
+### 3.3 Rate limiting
 
-### Allocation and collection
+| Limiter | Scope |
+|---|---|
+| `throttle:60,1` | Global API group |
+| `api-login` | 5/min per email+IP |
+| `api-write` | 30/min for authenticated mutations |
+| `api-tracking` | 20/min for public tracking |
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| GET | `/admin/requests` | Admin request queue | Admin |
-| GET | `/admin/requests/{id}/recommendations` | Show eligible partner suggestions and reasons | Admin allocator |
-| POST | `/admin/requests/{id}/assignments` | Create assignment | Admin allocator |
-| POST | `/assignments/{id}/accept` | Accept assignment | Assigned partner |
-| POST | `/assignments/{id}/decline` | Decline with reason | Assigned partner |
-| POST | `/requests/{id}/schedule` | Confirm/reschedule pickup | Authorized owner/partner/admin by workflow |
-| POST | `/requests/{id}/pickup-events` | Record collection event | Assigned partner |
-| POST | `/requests/{id}/handover` | Record a custody transfer | Authorized sending/receiving parties |
+## 4. Endpoint map
 
-### Processing outcomes and reporting
+### Public (no authentication)
 
-| Method | Endpoint | Purpose | Access |
-|---|---|---|---|
-| POST | `/requests/{id}/assessments` | Record assessment/outcome | Eligible processing partner |
-| POST | `/assessments/{id}/evidence` | Attach supporting evidence | Authorized partner/reviewer |
-| POST | `/assessments/{id}/review` | Record review decision where required | Admin/reviewer |
-| GET | `/admin/reports/overview` | Summary KPIs | Admin |
-| GET | `/admin/reports/turnaround` | Turnaround metrics | Admin |
-| GET | `/admin/reports/evidence-completeness` | Missing-evidence analysis | Admin |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Liveness probe |
+| GET | `/api/v1/categories` | Active e-waste categories |
+| GET | `/api/v1/tracking/{reference_no}` | Public pickup status by reference |
+| GET | `/api/v1/public/home` | Home page payload (categories, services, steps, FAQs, testimonials, featured items, statistics) |
+| GET | `/api/v1/public/about` | Statistics |
+| GET | `/api/v1/public/services` | Services and FAQs |
+| GET | `/api/v1/public/how-it-works` | Steps and FAQs |
+| GET | `/api/v1/public/faqs` | FAQs |
+| GET | `/api/v1/public/gallery` | Gallery images; optional `?category=` |
+| GET | `/api/v1/public/blog` | Published articles; optional `?search=`, `?category=`, `?page=` |
+| GET | `/api/v1/public/blog/{slug}` | Single article and related posts |
+| GET | `/api/v1/public/contact` | Contact page content and FAQ |
+| POST | `/api/v1/public/contact` | Contact form submission |
 
-## 4. Suggested status and error codes
+### Authenticated — customer (`role: customer`)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/customer/dashboard` | Stats, recent requests, categories |
+| GET | `/api/v1/customer/requests` | List own requests (optional `?status=`) |
+| POST | `/api/v1/customer/requests` | Create request and items |
+| GET | `/api/v1/customer/requests/{uuid}` | Request detail |
+| GET | `/api/v1/customer/requests/{uuid}/track` | Timeline and custody events |
+| POST | `/api/v1/customer/requests/{uuid}/cancel` | Cancel a submitted/under-review request |
+| GET | `/api/v1/customer/history` | Completed requests |
+| GET | `/api/v1/customer/certificates/{uuid}` | Certificate data for a completed request |
+| GET | `/api/v1/customer/notifications` | Paginated notifications |
+| POST | `/api/v1/customer/notifications/{id}/read` | Mark one notification read |
+| GET | `/api/v1/customer/profile` | Profile |
+| PUT | `/api/v1/customer/profile` | Update profile |
+| PUT | `/api/v1/customer/password` | Change password (revokes token) |
+
+Backward-compatible aliases exist at `/api/v1/requests…` for customer/admin callers.
+
+### Authenticated — seller / partner (`role: seller`)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/seller/dashboard` | Partner KPIs and active jobs |
+| GET | `/api/v1/seller/assignments` | Assigned jobs |
+| GET | `/api/v1/seller/assignments/{uuid}` | Assignment detail |
+| PATCH | `/api/v1/seller/assignments/{uuid}/status` | Advance the assignment state machine |
+| GET | `/api/v1/seller/requests` | Requests offered to this partner |
+| GET | `/api/v1/seller/schedule` | Accepted/in-transit schedule |
+| GET | `/api/v1/seller/history` | Completed assignments |
+| GET | `/api/v1/seller/documents` | Compliance documents |
+| POST | `/api/v1/seller/documents` | Upload a document |
+| GET | `/api/v1/seller/documents/{uuid}/view` | Inline stream |
+| GET | `/api/v1/seller/documents/{uuid}/download` | Download |
+| PUT | `/api/v1/seller/documents/{uuid}` | Replace a pending/rejected document |
+| DELETE | `/api/v1/seller/documents/{uuid}` | Delete a pending/rejected document |
+| GET | `/api/v1/seller/notifications` | Paginated notifications |
+| POST | `/api/v1/seller/notifications/{id}/read` | Mark one notification read |
+| GET | `/api/v1/seller/profile` | Partner profile |
+| PUT | `/api/v1/seller/profile` | Update partner profile |
+
+### Admin
+
+Admin operations are currently server-rendered Blade actions under `/admin/*` and are not exposed through the versioned JSON API.
+
+## 5. Request creation payload
+
+`POST /api/v1/customer/requests`:
+
+```json
+{
+  "pickup_address": "Flat 402, Greenfield Residency",
+  "pickup_city": "Mumbai",
+  "pickup_postal_code": "400053",
+  "preferred_date": "2026-11-20",
+  "preferred_time_slot": "10:00 - 13:00",
+  "special_instructions": "Call before arriving.",
+  "items": [
+    {
+      "category_uuid": "…",
+      "item_name": "Dell Latitude 7490",
+      "quantity": 1,
+      "condition": "repairable"
+    }
+  ]
+}
+```
+
+`category_uuid` must exist in `ewaste_categories.uuid`. `condition` is one of `working`, `repairable`, `scrap`, `hazardous`.
+
+## 6. Assignment state machine
+
+`PATCH /api/v1/seller/assignments/{uuid}/status` accepts `status` and optional collection data:
+
+```json
+{
+  "status": "collected",
+  "actual_weight_kg": 12.5,
+  "collector_signature": "Ramesh Sharma",
+  "customer_acknowledged": true,
+  "collector_notes": "Loaded into antistatic bin."
+}
+```
+
+Legal transitions (`App\Services\Assignment\UpdateAssignmentStatus`):
+
+| From | To |
+|---|---|
+| `offered` | `accepted`, `declined` |
+| `accepted` | `in_transit`, `collected` |
+| `in_transit` | `collected` |
+| `collected` | `received` |
+| `received` | `completed` |
+
+An illegal jump returns `422`. `actual_weight_kg` and `collector_signature` are required when moving to `collected`.
+
+## 7. Status and error codes
 
 - `200 OK`: successful read/update.
 - `201 Created`: resource created.
-- `202 Accepted`: asynchronous action accepted but not yet completed.
-- `204 No Content`: successful action with no response body.
-- `401 Unauthorized`: unauthenticated.
-- `403 Forbidden`: authenticated but not permitted.
-- `404 Not Found`: absent resource or resource hidden by privacy policy.
-- `409 Conflict`: invalid state transition, race conflict or assignment already exists.
-- `422 Unprocessable Entity`: validation failure.
+- `401 Unauthorized`: missing, invalid or expired authentication.
+- `403 Forbidden`: authenticated but the role cannot access the endpoint.
+- `404 Not Found`: absent resource or a resource the caller does not own.
+- `419`: missing or mismatched CSRF token on a session-authenticated mutation.
+- `422 Unprocessable Entity`: validation failure or illegal state transition.
 - `429 Too Many Requests`: rate limit reached.
 - `500 Internal Server Error`: generic unexpected error; details remain in server logs.
 
-## 5. Validation and security rules
+## 8. Validation and security rules
 
-- Never trust a user ID, organisation ID, status or partner ID supplied by the browser without authorization checks.
-- Derive actor identity from the authenticated session/token, not request body.
-- Validate category and state transitions against server-side configuration.
-- Keep exact addresses and private file references out of public lookup endpoints.
-- Apply upload MIME/type/size limits, safe filenames and private storage.
-- Use CSRF protection for cookie-authenticated browser actions.
-- Rate-limit registration, login, reset, upload and other abuse-prone endpoints.
-- Avoid leaking whether an account exists in password-reset responses.
-- Add idempotency or duplicate protection to actions where retries could create duplicate business changes.
+- Numeric IDs are internal only. All external references use UUIDs; route binding and lookup reject numeric values.
+- Derive actor identity from the authenticated session/token, never from the request body.
+- Customer routes scope every query to `user_id`; seller routes scope to the authenticated partner profile.
+- Secrets are never returned in resources or logs. Tokens are stored hashed.
+- Uploads validate MIME/type/size, use random server-side filenames and are stored on the private `local` disk.
+- Public tracking responses omit exact addresses and private file references.
+- Notifications are delivered to the database channel and read through the API.
 
-## 6. API documentation and versioning
+## 9. API documentation and versioning
 
-Maintain an OpenAPI/Swagger document when routes stabilize. API behavior changes that break clients should use an explicit versioning policy. Document permissions, request fields, response examples, state transitions, pagination, error codes and rate limits. Add API tests for both allowed and denied role/resource combinations.
+Breaking behavior changes require a new version prefix or a documented deprecation window. Add API tests for both allowed and denied role/resource combinations whenever an endpoint changes.

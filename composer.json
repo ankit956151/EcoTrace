@@ -47,9 +47,16 @@
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi"
         ],
-        "dev": [
+        "serve": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
+            "@php artisan serve"
+        ],
+        "tailwind:build": [
+            ".\\bin\\tailwindcss.exe -i resources/css/app.css -o public/css/app.css --minify"
+        ],
+        "tailwind:watch": [
+            "Composer\\Config::disableProcessTimeout",
+            ".\\bin\\tailwindcss.exe -i resources/css/app.css -o public/css/app.css --watch"
         ]
     },
     "extra": {

@@ -1,0 +1,596 @@
+<!-- EcoTrace Website Support & Lead Assistant Widget (Public Pages Only) -->
+<div id="ecotrace-chatbot" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[75] flex flex-col items-end">
+
+    <!-- Friendly Greeting Pill (Visible before opening) -->
+    <div id="chatbot-greeting"
+         class="mb-2.5 flex items-center gap-2 bg-white border border-emerald-200/90 shadow-lg shadow-emerald-950/10 rounded-full pl-3.5 pr-2 py-1.5 text-xs font-semibold text-slate-800 transition-all duration-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+        <span>Hi! Need e-waste pickup or info?</span>
+        <button type="button" id="chatbot-greeting-close" class="w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition" aria-label="Dismiss greeting">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+
+    <!-- Chat Window -->
+    <div id="chatbot-window"
+         class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-[25.5rem] max-h-[76dvh] sm:max-h-[37rem] bg-white rounded-3xl border border-slate-200/90 shadow-2xl shadow-slate-950/20 flex flex-col overflow-hidden transition-all duration-200 origin-bottom-right"
+         role="dialog"
+         aria-label="EcoTrace Assistant"
+         aria-hidden="true">
+
+        <!-- Header with Animated AI Mascot -->
+        <div class="bg-[#06130D] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-emerald-900/60">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-950/90 border border-emerald-700/60 flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-7 h-7 eco-bot-float" viewBox="0 0 40 40" fill="none">
+                        <line x1="20" y1="3" x2="20" y2="8" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="20" cy="3" r="2" fill="#A3E635"/>
+                        <rect x="7" y="9" width="26" height="20" rx="8" fill="#15803D" stroke="#4ADE80" stroke-width="1.5"/>
+                        <rect x="11" y="13" width="18" height="10" rx="4" fill="#06130D"/>
+                        <circle cx="16" cy="18" r="2" fill="#A3E635" class="eco-bot-eye"/>
+                        <circle cx="24" cy="18" r="2" fill="#A3E635" class="eco-bot-eye"/>
+                        <path d="M16 32h8" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold font-heading leading-tight truncate">EcoTrace Assistant</p>
+                    <p class="text-[11px] text-emerald-300 leading-tight flex items-center gap-1.5 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-lime-400" aria-hidden="true"></span>
+                        <span>Online • Pickup &amp; Support</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                        id="chatbot-restart"
+                        class="px-2.5 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-800 border border-emerald-700/70 text-[11px] font-semibold text-emerald-200 hover:text-white transition"
+                        title="Start a new chat and clear history">
+                    New Chat
+                </button>
+                <button type="button"
+                        id="chatbot-close"
+                        class="w-8 h-8 rounded-xl text-slate-300 hover:text-white hover:bg-emerald-900/60 flex items-center justify-center transition shrink-0"
+                        aria-label="Close chat">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatbot-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-[#F4F8F5] to-[#F8FAF9]" aria-live="polite">
+            <!-- Session Date Pill -->
+            <div class="flex justify-center">
+                <span class="px-3 py-0.5 rounded-full bg-white/90 border border-slate-200/80 text-[10px] font-semibold text-slate-500">
+                    Today • {{ now()->format('d M Y') }}
+                </span>
+            </div>
+
+            <div class="flex items-start gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold" aria-hidden="true">ET</span>
+                <div class="max-w-[84%]">
+                    <div class="rounded-2xl rounded-tl-sm bg-white border border-slate-200/90 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed shadow-xs">
+                        Hi there! I am the EcoTrace Assistant. Ask me about accepted e-waste, free doorstep pickup, or tell me what devices you want to recycle or sell!
+                    </div>
+                    <span class="block mt-1 text-[10px] text-slate-400 px-1">{{ now()->format('h:i A') }}</span>
+                </div>
+            </div>
+
+            <!-- Suggested Questions -->
+            <div id="chatbot-suggestions" class="flex flex-wrap gap-1.5 pl-9 pt-1">
+                @foreach([
+                    'I want to sell my laptop',
+                    'Which e-waste do you accept?',
+                    'How do I get a recycling certificate?',
+                ] as $suggestion)
+                    <button type="button"
+                            data-chatbot-suggestion="{{ $suggestion }}"
+                            class="px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-50 hover:border-emerald-400 shadow-xs transition text-left">
+                        {{ $suggestion }}
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Animated Typing Indicator (3 Bouncing Dots) -->
+        <div id="chatbot-typing" class="hidden px-4 py-2.5 bg-[#F8FAF9] border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+            <span class="inline-flex items-center gap-1" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce" style="animation-delay: 150ms"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-bounce" style="animation-delay: 300ms"></span>
+            </span>
+            <span>EcoTrace Assistant is typing…</span>
+        </div>
+
+        <!-- Input Bar -->
+        <form id="chatbot-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0" novalidate>
+            <label for="chatbot-input" class="sr-only">Type your question</label>
+            <input id="chatbot-input"
+                   type="text"
+                   maxlength="500"
+                   autocomplete="off"
+                   placeholder="Ask about e-waste or pickup…"
+                   class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-50 border border-slate-300 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700 transition">
+            <button type="submit"
+                    id="chatbot-send"
+                    class="w-10 h-10 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white flex items-center justify-center shrink-0 shadow-sm transition"
+                    aria-label="Send message">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- Floating Toggle Bubble with Animated AI Mascot -->
+    <button type="button"
+            id="chatbot-toggle"
+            aria-expanded="false"
+            aria-controls="chatbot-window"
+            aria-label="Open EcoTrace Support Chat"
+            class="relative w-14 h-14 rounded-full bg-[#06130D] hover:bg-emerald-900 border-2 border-emerald-400/70 text-white shadow-xl shadow-emerald-950/30 flex items-center justify-center transition-all duration-200 hover:scale-105 focus-visible:outline-emerald-700">
+        <span class="absolute inset-0 rounded-full bg-emerald-500/25 animate-ping pointer-events-none" aria-hidden="true"></span>
+        <svg data-chat-icon="open" class="relative w-8 h-8 eco-bot-float" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <line x1="20" y1="3" x2="20" y2="8" stroke="#A3E635" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20" cy="3" r="2" fill="#A3E635"/>
+            <rect x="7" y="9" width="26" height="20" rx="8" fill="#15803D" stroke="#4ADE80" stroke-width="1.5"/>
+            <rect x="11" y="13" width="18" height="10" rx="4" fill="#06130D"/>
+            <circle cx="16" cy="18" r="2" fill="#A3E635" class="eco-bot-eye"/>
+            <circle cx="24" cy="18" r="2" fill="#A3E635" class="eco-bot-eye"/>
+            <path d="M16 32h8" stroke="#4ADE80" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <svg data-chat-icon="close" class="relative w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var toggleBtn = document.getElementById('chatbot-toggle');
+    var closeBtn = document.getElementById('chatbot-close');
+    var restartBtn = document.getElementById('chatbot-restart');
+    var greeting = document.getElementById('chatbot-greeting');
+    var greetingClose = document.getElementById('chatbot-greeting-close');
+    var win = document.getElementById('chatbot-window');
+    var form = document.getElementById('chatbot-form');
+    var input = document.getElementById('chatbot-input');
+    var sendBtn = document.getElementById('chatbot-send');
+    var messages = document.getElementById('chatbot-messages');
+    var typing = document.getElementById('chatbot-typing');
+    var suggestions = document.getElementById('chatbot-suggestions');
+    var openIcon = toggleBtn ? toggleBtn.querySelector('[data-chat-icon="open"]') : null;
+    var closeIcon = toggleBtn ? toggleBtn.querySelector('[data-chat-icon="close"]') : null;
+    var isBusy = false;
+    var audioCtx = null;
+
+    function getAudioCtx() {
+        try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // Automatic subtle audio ONLY while typing English words
+    function playWordTypeTick(word) {
+        if (!/[A-Za-z]/.test(word)) return;
+        var ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440 + Math.random() * 80, ctx.currentTime);
+            gain.gain.setValueAtTime(0.015, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.03);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.03);
+        } catch (e) {}
+    }
+
+    function formatTime(isoStr) {
+        var d = isoStr ? new Date(isoStr) : new Date();
+        if (isNaN(d.getTime())) d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setOpen(open) {
+        if (!win || !toggleBtn) return;
+        win.classList.toggle('hidden', !open);
+        win.setAttribute('aria-hidden', String(!open));
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        if (greeting && open) greeting.classList.add('hidden');
+        if (openIcon && closeIcon) {
+            openIcon.classList.toggle('hidden', open);
+            closeIcon.classList.toggle('hidden', !open);
+        }
+        if (open && input) {
+            input.focus();
+            if (messages) messages.scrollTop = messages.scrollHeight;
+        }
+    }
+
+    function renderInlineFormatted(parent, text) {
+        var tokenRegex = /(\*\*[^*]+\*\*|\/(?:services|how-it-works|about|gallery|blog|faq|contact|register|login|privacy|terms)\b)/g;
+        var lastIndex = 0;
+        var match;
+
+        while ((match = tokenRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+            var token = match[0];
+            if (token.startsWith('**') && token.endsWith('**')) {
+                var strong = document.createElement('strong');
+                strong.className = 'font-bold text-slate-900';
+                strong.textContent = token.slice(2, -2);
+                parent.appendChild(strong);
+            } else {
+                var link = document.createElement('a');
+                link.href = token;
+                link.className = 'font-semibold text-emerald-700 underline hover:text-emerald-900';
+                link.textContent = token;
+                parent.appendChild(link);
+            }
+            lastIndex = tokenRegex.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+    }
+
+    function renderFormattedBotText(container, text) {
+        while (container.firstChild) {
+            container.removeChild(container.firstChild);
+        }
+
+        var lines = String(text || '').split(/\r?\n/);
+        var listEl = null;
+        var listType = null;
+        var tableRows = [];
+
+        function flushList() {
+            if (listEl) {
+                container.appendChild(listEl);
+                listEl = null;
+                listType = null;
+            }
+        }
+
+        function flushTable() {
+            if (!tableRows.length) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'my-2 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60';
+            var table = document.createElement('table');
+            table.className = 'w-full text-left border-collapse text-[11px] sm:text-xs';
+
+            tableRows.forEach(function (cells, rIdx) {
+                var tr = document.createElement('tr');
+                tr.className = rIdx === 0
+                    ? 'bg-emerald-50/90 text-emerald-950 font-bold border-b border-slate-200'
+                    : 'border-b border-slate-100 last:border-b-0';
+                cells.forEach(function (cell) {
+                    var el = document.createElement(rIdx === 0 ? 'th' : 'td');
+                    el.className = 'px-2.5 py-1.5 align-top';
+                    renderInlineFormatted(el, cell);
+                    tr.appendChild(el);
+                });
+                table.appendChild(tr);
+            });
+
+            wrap.appendChild(table);
+            container.appendChild(wrap);
+            tableRows = [];
+        }
+
+        lines.forEach(function (rawLine) {
+            var line = rawLine.trim();
+            if (!line) {
+                flushList();
+                flushTable();
+                return;
+            }
+
+            if (line.startsWith('|') && line.endsWith('|')) {
+                flushList();
+                if (/^\|[\s\-:|]+\|$/.test(line)) {
+                    return; // skip markdown separator row
+                }
+                var cells = line.slice(1, -1).split('|').map(function (c) { return c.trim(); });
+                tableRows.push(cells);
+                return;
+            }
+
+            flushTable();
+
+            var headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+            if (headingMatch) {
+                flushList();
+                var h = document.createElement('p');
+                h.className = 'font-bold text-slate-900 text-xs sm:text-sm mt-2 first:mt-0 mb-1';
+                renderInlineFormatted(h, headingMatch[1]);
+                container.appendChild(h);
+                return;
+            }
+
+            var bulletMatch = line.match(/^[-*•]\s+(.+)$/);
+            if (bulletMatch) {
+                if (listType !== 'ul') {
+                    flushList();
+                    listEl = document.createElement('ul');
+                    listEl.className = 'list-disc pl-4 space-y-1 my-1.5';
+                    listType = 'ul';
+                }
+                var li = document.createElement('li');
+                renderInlineFormatted(li, bulletMatch[1]);
+                listEl.appendChild(li);
+                return;
+            }
+
+            var numMatch = line.match(/^\d+\.\s+(.+)$/);
+            if (numMatch) {
+                if (listType !== 'ol') {
+                    flushList();
+                    listEl = document.createElement('ol');
+                    listEl.className = 'list-decimal pl-4 space-y-1 my-1.5';
+                    listType = 'ol';
+                }
+                var oli = document.createElement('li');
+                renderInlineFormatted(oli, numMatch[1]);
+                listEl.appendChild(oli);
+                return;
+            }
+
+            flushList();
+            var p = document.createElement('p');
+            p.className = 'mt-1.5 first:mt-0 leading-relaxed';
+            renderInlineFormatted(p, line);
+            container.appendChild(p);
+        });
+
+        flushList();
+        flushTable();
+    }
+
+    function createBotBubble(timestamp) {
+        var row = document.createElement('div');
+        row.className = 'flex items-start gap-2.5';
+
+        var avatar = document.createElement('span');
+        avatar.className = 'w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold';
+        avatar.textContent = 'ET';
+        avatar.setAttribute('aria-hidden', 'true');
+
+        var col = document.createElement('div');
+        col.className = 'max-w-[84%]';
+
+        var bubble = document.createElement('div');
+        bubble.className = 'rounded-2xl rounded-tl-sm bg-white border border-slate-200/90 text-slate-700 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs break-words';
+
+        var timeEl = document.createElement('span');
+        timeEl.className = 'block mt-1 text-[10px] text-slate-400 px-1';
+        timeEl.textContent = formatTime(timestamp);
+
+        col.appendChild(bubble);
+        col.appendChild(timeEl);
+        row.appendChild(avatar);
+        row.appendChild(col);
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+        return bubble;
+    }
+
+    function appendUserMessage(text, timestamp) {
+        if (!messages) return;
+        var row = document.createElement('div');
+        row.className = 'flex justify-end';
+
+        var col = document.createElement('div');
+        col.className = 'max-w-[84%] flex flex-col items-end';
+
+        var bubble = document.createElement('div');
+        bubble.className = 'rounded-2xl rounded-tr-sm bg-emerald-700 text-white px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs whitespace-pre-wrap break-words';
+        bubble.textContent = text;
+
+        var timeEl = document.createElement('span');
+        timeEl.className = 'block mt-1 text-[10px] text-slate-400 px-1';
+        timeEl.textContent = formatTime(timestamp);
+
+        col.appendChild(bubble);
+        col.appendChild(timeEl);
+        row.appendChild(col);
+        messages.appendChild(row);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function appendLeadSavedNote() {
+        if (!messages) return;
+        var note = document.createElement('div');
+        note.className = 'pl-9 text-[11px] font-semibold text-emerald-700';
+        note.textContent = 'Inquiry saved — our EcoTrace team will connect with you shortly.';
+        messages.appendChild(note);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function typeHumanReply(fullText) {
+        return new Promise(function (resolve) {
+            var bubble = createBotBubble();
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced || fullText.length > 600) {
+                renderFormattedBotText(bubble, fullText);
+                messages.scrollTop = messages.scrollHeight;
+                resolve();
+                return;
+            }
+
+            var words = fullText.split(/(\s+)/);
+            var idx = 0;
+            var lastTick = 0;
+
+            var timer = setInterval(function () {
+                if (idx >= words.length) {
+                    clearInterval(timer);
+                    renderFormattedBotText(bubble, fullText);
+                    messages.scrollTop = messages.scrollHeight;
+                    resolve();
+                    return;
+                }
+                var token = words[idx];
+                bubble.textContent += token;
+                idx++;
+                messages.scrollTop = messages.scrollHeight;
+
+                var now = Date.now();
+                if (now - lastTick > 85) {
+                    playWordTypeTick(token);
+                    lastTick = now;
+                }
+            }, 30);
+        });
+    }
+
+    async function loadHistory() {
+        try {
+            var res = await fetch(@json(route('chatbot.history')), {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            var data = await res.json();
+            var list = data.messages || [];
+            if (!list.length) return;
+
+            if (suggestions) suggestions.classList.add('hidden');
+            list.forEach(function (item) {
+                if (item.role === 'user') {
+                    appendUserMessage(item.content, item.created_at);
+                } else {
+                    var b = createBotBubble(item.created_at);
+                    renderFormattedBotText(b, item.content);
+                }
+            });
+        } catch (e) {}
+    }
+
+    async function sendQuestion(text) {
+        var trimmed = (text || '').trim();
+        if (!trimmed || isBusy) return;
+
+        isBusy = true;
+        if (suggestions) suggestions.classList.add('hidden');
+        appendUserMessage(trimmed);
+        if (input) input.value = '';
+        if (typing) typing.classList.remove('hidden');
+        if (sendBtn) sendBtn.disabled = true;
+
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var csrf = meta ? meta.getAttribute('content') : '';
+
+        try {
+            var res = await fetch(@json(route('chatbot.ask')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf
+                },
+                body: JSON.stringify({ message: trimmed })
+            });
+
+            var data = await res.json().catch(function () { return {}; });
+            if (typing) typing.classList.add('hidden');
+
+            var replyText = 'Please visit /contact for further assistance.';
+            if (res.status === 429) {
+                replyText = 'Too many messages sent. Please wait a moment and try again.';
+            } else if (!res.ok) {
+                replyText = data.message || 'Unable to answer right now. Please visit /contact for help.';
+            } else if (data.reply) {
+                replyText = data.reply;
+            }
+
+            await typeHumanReply(replyText);
+            if (data.lead_captured) {
+                appendLeadSavedNote();
+            }
+        } catch (err) {
+            if (typing) typing.classList.add('hidden');
+            await typeHumanReply('Network error occurred. Please try again or visit /contact.');
+        } finally {
+            isBusy = false;
+            if (typing) typing.classList.add('hidden');
+            if (sendBtn) sendBtn.disabled = false;
+            if (input) input.focus();
+        }
+    }
+
+    if (restartBtn) {
+        restartBtn.addEventListener('click', async function () {
+            if (isBusy) return;
+            var meta = document.querySelector('meta[name="csrf-token"]');
+            var csrf = meta ? meta.getAttribute('content') : '';
+            restartBtn.disabled = true;
+            try {
+                await fetch(@json(route('chatbot.clear')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf
+                    }
+                });
+                if (messages) {
+                    // Keep initial date pill, welcome bubble, and suggestions container (first 3 children)
+                    while (messages.children.length > 3) {
+                        messages.removeChild(messages.lastChild);
+                    }
+                    if (suggestions) suggestions.classList.remove('hidden');
+                }
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            } catch (e) {
+            } finally {
+                restartBtn.disabled = false;
+            }
+        });
+    }
+
+    if (greetingClose && greeting) {
+        greetingClose.addEventListener('click', function () {
+            greeting.classList.add('hidden');
+        });
+    }
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            setOpen(win && win.classList.contains('hidden'));
+        });
+    }
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () { setOpen(false); });
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && win && !win.classList.contains('hidden')) {
+            setOpen(false);
+            if (toggleBtn) toggleBtn.focus();
+        }
+    });
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            sendQuestion(input ? input.value : '');
+        });
+    }
+    document.querySelectorAll('[data-chatbot-suggestion]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            sendQuestion(btn.getAttribute('data-chatbot-suggestion'));
+        });
+    });
+
+    loadHistory();
+});
+</script>

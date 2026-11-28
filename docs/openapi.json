@@ -1,0 +1,1034 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "EcoTrace E-Waste Management API",
+    "version": "1.0.0",
+    "description": "JSON API for the EcoTrace platform. Same-origin Blade pages call these endpoints with the Laravel session cookie and `X-CSRF-TOKEN`. Non-browser clients use `Authorization: Bearer <token>`. Resource lookups use public UUIDs; numeric database IDs are never accepted in API paths. Successful responses use `{ success, message?, data, meta? }`; errors use `{ success: false, message, errors? }`.",
+    "contact": {
+      "name": "EcoTrace Engineering"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Current application (same origin)"
+    }
+  ],
+  "tags": [
+    { "name": "Public", "description": "Unauthenticated public content, catalog, tracking and inquiries." },
+    { "name": "Authentication", "description": "Bearer login, logout and current-user discovery." },
+    { "name": "Customer API", "description": "Authenticated customer endpoints. Owner-only data is scoped to the authenticated user." },
+    { "name": "Seller API", "description": "Authenticated seller / collection-partner endpoints. Data is scoped to the authenticated partner profile." },
+    { "name": "Customer API — compatibility", "description": "Backward-compatible aliases kept for existing customer clients; prefer `/v1/customer/*`." }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque-token",
+        "description": "64-character opaque token returned by `/v1/auth/login`. Browser clients use the session cookie plus `X-CSRF-TOKEN` instead."
+      }
+    },
+    "parameters": {
+      "uuid": {
+        "name": "uuid",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "slug": {
+        "name": "slug",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "maxLength": 255 }
+      },
+      "referenceNo": {
+        "name": "reference_no",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "maxLength": 50 }
+      },
+      "notificationId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "description": "Laravel notification UUID/ULID, not a numeric foreign key." }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "default": 1 }
+      },
+      "statusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_transit", "collected", "received", "completed", "cancelled", "rejected"] }
+      },
+      "categoryFilter": {
+        "name": "category",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "maxLength": 100 }
+      },
+      "searchFilter": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string", "maxLength": 150 }
+      }
+    },
+    "schemas": {
+      "ApiSuccess": {
+        "type": "object",
+        "required": ["success", "data"],
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": ["string", "null"] },
+          "data": {},
+          "meta": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": ["success", "message"],
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "message": { "type": "string" },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "required": ["total", "per_page", "current_page"],
+        "properties": {
+          "total": { "type": "integer" },
+          "per_page": { "type": "integer" },
+          "current_page": { "type": "integer" },
+          "last_page": { "type": "integer" },
+          "from": { "type": ["integer", "null"] },
+          "to": { "type": ["integer", "null"] }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "role": { "type": "string", "enum": ["admin", "customer", "seller"] },
+          "phone": { "type": ["string", "null"] },
+          "address": { "type": ["string", "null"] },
+          "city": { "type": ["string", "null"] },
+          "postal_code": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "partner_profile": { "type": ["object", "null"], "additionalProperties": true }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "code": { "type": "string" },
+          "description": { "type": ["string", "null"] },
+          "icon": { "type": ["string", "null"] },
+          "image_url": { "type": ["string", "null"] },
+          "hazardous_level": { "type": "string" },
+          "is_active": { "type": "boolean" },
+          "items_count": { "type": "integer" }
+        }
+      },
+      "PickupRequestItem": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "item_name": { "type": "string" },
+          "quantity": { "type": "integer" },
+          "estimated_weight_kg": { "type": ["number", "null"] },
+          "condition": { "type": "string", "enum": ["working", "repairable", "scrap", "hazardous"] },
+          "category": { "$ref": "#/components/schemas/Category" }
+        }
+      },
+      "PickupRequest": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "reference_no": { "type": "string" },
+          "current_status": { "type": "string" },
+          "pickup_address": { "type": "string" },
+          "pickup_city": { "type": "string" },
+          "pickup_postal_code": { "type": "string" },
+          "preferred_date": { "type": "string", "format": "date" },
+          "preferred_time_slot": { "type": "string" },
+          "special_instructions": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" },
+          "customer": { "$ref": "#/components/schemas/User" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/PickupRequestItem" } },
+          "events": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+          "processing_outcomes": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "enum": ["offered", "accepted", "in_transit", "collected", "received", "completed", "declined", "withdrawn"] },
+          "offered_at": { "type": ["string", "null"], "format": "date-time" },
+          "responded_at": { "type": ["string", "null"], "format": "date-time" },
+          "notes": { "type": ["string", "null"] },
+          "pickup_request": { "$ref": "#/components/schemas/PickupRequest" }
+        }
+      },
+      "PartnerDocument": {
+        "type": "object",
+        "properties": {
+          "uuid": { "type": "string", "format": "uuid" },
+          "document_type": { "type": "string" },
+          "document_number": { "type": ["string", "null"] },
+          "original_filename": { "type": "string" },
+          "expires_at": { "type": ["string", "null"], "format": "date" },
+          "verification_status": { "type": "string", "enum": ["pending", "verified", "rejected", "approved"] }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "data": { "type": "object", "additionalProperties": true },
+          "read_at": { "type": ["string", "null"], "format": "date-time" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreatePickupRequest": {
+        "type": "object",
+        "required": ["pickup_address", "pickup_city", "pickup_postal_code", "preferred_date", "preferred_time_slot", "items"],
+        "properties": {
+          "pickup_address": { "type": "string", "maxLength": 255 },
+          "pickup_city": { "type": "string", "maxLength": 100 },
+          "pickup_postal_code": { "type": "string", "maxLength": 20 },
+          "preferred_date": { "type": "string", "format": "date" },
+          "preferred_time_slot": { "type": "string", "maxLength": 50 },
+          "special_instructions": { "type": "string", "maxLength": 500 },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["category_uuid", "item_name", "quantity", "condition"],
+              "properties": {
+                "category_uuid": { "type": "string", "format": "uuid" },
+                "item_name": { "type": "string", "maxLength": 150 },
+                "quantity": { "type": "integer", "minimum": 1, "maximum": 1000 },
+                "condition": { "type": "string", "enum": ["working", "repairable", "scrap", "hazardous"] }
+              }
+            }
+          }
+        }
+      },
+      "UpdateProfile": {
+        "type": "object",
+        "required": ["name", "email"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "email": { "type": "string", "format": "email", "maxLength": 255 },
+          "phone": { "type": ["string", "null"], "maxLength": 25 },
+          "address": { "type": ["string", "null"], "maxLength": 255 },
+          "city": { "type": ["string", "null"], "maxLength": 100 },
+          "postal_code": { "type": ["string", "null"], "maxLength": 20 }
+        }
+      },
+      "UpdateSellerProfile": {
+        "type": "object",
+        "required": ["name", "phone", "company_name"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "phone": { "type": "string", "maxLength": 25 },
+          "company_name": { "type": "string", "maxLength": 255 },
+          "registration_number": { "type": ["string", "null"], "maxLength": 100 },
+          "city": { "type": ["string", "null"], "maxLength": 100 },
+          "address": { "type": ["string", "null"], "maxLength": 255 }
+        }
+      },
+      "UpdatePassword": {
+        "type": "object",
+        "required": ["current_password", "password", "password_confirmation"],
+        "properties": {
+          "current_password": { "type": "string", "format": "password" },
+          "password": { "type": "string", "format": "password", "minLength": 8 },
+          "password_confirmation": { "type": "string", "format": "password" }
+        }
+      },
+      "AssignmentStatusUpdate": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["accepted", "declined", "in_transit", "collected", "received", "completed"] },
+          "actual_weight_kg": { "type": "number", "minimum": 0.1, "maximum": 50000, "description": "Required when status is `collected`." },
+          "collector_signature": { "type": "string", "maxLength": 255, "description": "Required when status is `collected`." },
+          "customer_acknowledged": { "type": "boolean", "description": "Required when status is `collected`." },
+          "collector_notes": { "type": "string", "maxLength": 500 }
+        }
+      },
+      "DocumentUpload": {
+        "type": "object",
+        "required": ["document_type", "document_number", "expires_at", "document_file"],
+        "properties": {
+          "document_type": { "type": "string", "maxLength": 100 },
+          "document_number": { "type": "string", "maxLength": 100 },
+          "expires_at": { "type": "string", "format": "date" },
+          "document_file": { "type": "string", "format": "binary", "description": "PDF/PNG/JPG/JPEG, max 10 MB." }
+        }
+      },
+      "DocumentUpdate": {
+        "type": "object",
+        "required": ["document_number", "expires_at", "document_file"],
+        "properties": {
+          "document_number": { "type": "string", "maxLength": 100 },
+          "expires_at": { "type": "string", "format": "date" },
+          "document_file": { "type": "string", "format": "binary" }
+        }
+      }
+    },
+    "responses": {
+      "Ok": {
+        "description": "Successful response envelope.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiSuccess" }
+          }
+        }
+      },
+      "Created": {
+        "description": "Resource created.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiSuccess" },
+            "example": { "success": true, "message": "Pickup request created successfully.", "data": { "uuid": "…" } }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing, invalid or expired authentication.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "Forbidden": {
+        "description": "Authenticated role cannot access this endpoint.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "NotFound": {
+        "description": "Absent resource or resource not owned by caller.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "ValidationError": {
+        "description": "Validation failure or illegal state transition.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "TooManyRequests": {
+        "description": "Rate limit reached.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      },
+      "CsrfMismatch": {
+        "description": "Session-authenticated mutation without valid X-CSRF-TOKEN.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "tags": ["Public"],
+        "summary": "Liveness probe",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "tags": ["Public"],
+        "summary": "List active e-waste categories",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Category collection with `meta.count`.",
+            "content": {
+              "application/json": {
+                "schema": { "allOf": [{ "$ref": "#/components/schemas/ApiSuccess" }, { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } }, "meta": { "type": "object", "properties": { "count": { "type": "integer" } } } } }] }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/tracking/{reference_no}": {
+      "get": {
+        "operationId": "trackRequest",
+        "tags": ["Public"],
+        "summary": "Track pickup status by reference number",
+        "description": "Rate-limited (20/min). Does not expose full address or private file references.",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/referenceNo" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/public/home": {
+      "get": {
+        "operationId": "publicHome",
+        "tags": ["Public"],
+        "summary": "Home page payload",
+        "description": "Categories, services, how-it-works steps, FAQs, testimonials, featured items and statistics.",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/about": {
+      "get": {
+        "operationId": "publicAbout",
+        "tags": ["Public"],
+        "summary": "About page statistics",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/services": {
+      "get": {
+        "operationId": "publicServices",
+        "tags": ["Public"],
+        "summary": "Services and preview FAQs",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/how-it-works": {
+      "get": {
+        "operationId": "publicHowItWorks",
+        "tags": ["Public"],
+        "summary": "How-it-works steps and FAQs",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/faqs": {
+      "get": {
+        "operationId": "publicFaqs",
+        "tags": ["Public"],
+        "summary": "All visible FAQs",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/gallery": {
+      "get": {
+        "operationId": "publicGallery",
+        "tags": ["Public"],
+        "summary": "Published gallery images",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/categoryFilter" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/blog": {
+      "get": {
+        "operationId": "publicBlogIndex",
+        "tags": ["Public"],
+        "summary": "Published blog articles",
+        "description": "Returns articles, featured article and distinct categories. Supports `search`, `category` and `page`.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/searchFilter" },
+          { "$ref": "#/components/parameters/categoryFilter" },
+          { "$ref": "#/components/parameters/page" }
+        ],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      }
+    },
+    "/v1/public/blog/{slug}": {
+      "get": {
+        "operationId": "publicBlogShow",
+        "tags": ["Public"],
+        "summary": "Blog article detail",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/slug" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/public/contact": {
+      "get": {
+        "operationId": "publicContactContent",
+        "tags": ["Public"],
+        "summary": "Contact page content and FAQs",
+        "security": [],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" } }
+      },
+      "post": {
+        "operationId": "publicContactSubmit",
+        "tags": ["Public"],
+        "summary": "Submit a contact inquiry",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "subject", "message"],
+                "properties": {
+                  "name": { "type": "string", "maxLength": 150 },
+                  "email": { "type": "string", "format": "email", "maxLength": 150 },
+                  "phone": { "type": "string", "maxLength": 30 },
+                  "subject": { "type": "string", "maxLength": 100 },
+                  "message": { "type": "string", "maxLength": 2000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "authLogin",
+        "tags": ["Authentication"],
+        "summary": "Exchange credentials for a bearer token",
+        "description": "5 attempts/min per email+IP. Returned token is shown once; only a SHA-256 hash is stored.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "format": "password" },
+                  "device_name": { "type": "string", "maxLength": 100 }
+                }
+              },
+              "example": {
+                "email": "customer@ecotrace.test",
+                "password": "password",
+                "device_name": "Swagger UI"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": { "type": "string" },
+                        "token_type": { "type": "string", "example": "Bearer" },
+                        "expires_at": { "type": "string", "format": "date-time" },
+                        "user": { "$ref": "#/components/schemas/User" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "authLogout",
+        "tags": ["Authentication"],
+        "summary": "Revoke the current token",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "authMe",
+        "tags": ["Authentication"],
+        "summary": "Current authenticated user",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/customer/dashboard": {
+      "get": {
+        "operationId": "customerDashboard",
+        "tags": ["Customer API"],
+        "summary": "Customer dashboard",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/v1/customer/requests": {
+      "get": {
+        "operationId": "customerListRequests",
+        "tags": ["Customer API"],
+        "summary": "List own pickup requests",
+        "parameters": [{ "$ref": "#/components/parameters/statusFilter" }, { "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "post": {
+        "operationId": "customerCreateRequest",
+        "tags": ["Customer API"],
+        "summary": "Create pickup request and items",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreatePickupRequest" } } }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Created" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/customer/requests/{uuid}": {
+      "get": {
+        "operationId": "customerShowRequest",
+        "tags": ["Customer API"],
+        "summary": "Request detail and timeline",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/customer/requests/{uuid}/track": {
+      "get": {
+        "operationId": "customerTrackRequest",
+        "tags": ["Customer API"],
+        "summary": "Request custody/status timeline",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/customer/requests/{uuid}/cancel": {
+      "post": {
+        "operationId": "customerCancelRequest",
+        "tags": ["Customer API"],
+        "summary": "Cancel own submitted or under-review request",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/v1/customer/history": {
+      "get": {
+        "operationId": "customerHistory",
+        "tags": ["Customer API"],
+        "summary": "Completed pickup history",
+        "parameters": [{ "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/customer/certificates/{uuid}": {
+      "get": {
+        "operationId": "customerCertificate",
+        "tags": ["Customer API"],
+        "summary": "Recycling certificate for a completed request",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/customer/notifications": {
+      "get": {
+        "operationId": "customerNotifications",
+        "tags": ["Customer API"],
+        "summary": "Paginated notifications with unread count",
+        "parameters": [{ "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/customer/notifications/{id}/read": {
+      "post": {
+        "operationId": "customerMarkNotificationRead",
+        "tags": ["Customer API"],
+        "summary": "Mark one notification read",
+        "parameters": [{ "$ref": "#/components/parameters/notificationId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
+        }
+      }
+    },
+    "/v1/customer/profile": {
+      "get": {
+        "operationId": "customerProfile",
+        "tags": ["Customer API"],
+        "summary": "Get customer profile",
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "put": {
+        "operationId": "customerUpdateProfile",
+        "tags": ["Customer API"],
+        "summary": "Update customer profile",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateProfile" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/customer/password": {
+      "put": {
+        "operationId": "customerUpdatePassword",
+        "tags": ["Customer API"],
+        "summary": "Change password and revoke current token",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdatePassword" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/seller/dashboard": {
+      "get": {
+        "operationId": "sellerDashboard",
+        "tags": ["Seller API"],
+        "summary": "Seller dashboard",
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/v1/seller/assignments": {
+      "get": {
+        "operationId": "sellerListAssignments",
+        "tags": ["Seller API"],
+        "summary": "List assignments for authenticated partner",
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/seller/assignments/{uuid}": {
+      "get": {
+        "operationId": "sellerShowAssignment",
+        "tags": ["Seller API"],
+        "summary": "Assignment detail",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/seller/assignments/{uuid}/status": {
+      "patch": {
+        "operationId": "sellerAdvanceAssignmentStatus",
+        "tags": ["Seller API"],
+        "summary": "Advance assignment through the legal state machine",
+        "description": "Legal transitions: offered → accepted/declined; accepted → in_transit/collected; in_transit → collected; collected → received; received → completed.",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssignmentStatusUpdate" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/seller/schedule": {
+      "get": {
+        "operationId": "sellerSchedule",
+        "tags": ["Seller API"],
+        "summary": "Accepted and in-transit collection schedule",
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/seller/history": {
+      "get": {
+        "operationId": "sellerHistory",
+        "tags": ["Seller API"],
+        "summary": "Completed assignment history",
+        "parameters": [{ "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/seller/documents": {
+      "get": {
+        "operationId": "sellerListDocuments",
+        "tags": ["Seller API"],
+        "summary": "List compliance documents",
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "post": {
+        "operationId": "sellerUploadDocument",
+        "tags": ["Seller API"],
+        "summary": "Upload compliance document",
+        "requestBody": {
+          "required": true,
+          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/DocumentUpload" } } }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Created" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/seller/documents/{uuid}": {
+      "put": {
+        "operationId": "sellerReplaceDocument",
+        "tags": ["Seller API"],
+        "summary": "Replace a pending or rejected document",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "requestBody": {
+          "required": true,
+          "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/DocumentUpdate" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      },
+      "delete": {
+        "operationId": "sellerDeleteDocument",
+        "tags": ["Seller API"],
+        "summary": "Delete a pending or rejected document",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/seller/documents/{uuid}/view": {
+      "get": {
+        "operationId": "sellerViewDocument",
+        "tags": ["Seller API"],
+        "summary": "Inline-view an owned compliance document",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "description": "Inline file stream.", "content": { "application/octet-stream": { "schema": { "type": "string", "format": "binary" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/seller/documents/{uuid}/download": {
+      "get": {
+        "operationId": "sellerDownloadDocument",
+        "tags": ["Seller API"],
+        "summary": "Download an owned compliance document",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "description": "File download.", "content": { "application/octet-stream": { "schema": { "type": "string", "format": "binary" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/seller/notifications": {
+      "get": {
+        "operationId": "sellerNotifications",
+        "tags": ["Seller API"],
+        "summary": "Paginated notifications with unread count",
+        "parameters": [{ "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/v1/seller/notifications/{id}/read": {
+      "post": {
+        "operationId": "sellerMarkNotificationRead",
+        "tags": ["Seller API"],
+        "summary": "Mark one notification read",
+        "parameters": [{ "$ref": "#/components/parameters/notificationId" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" }
+        }
+      }
+    },
+    "/v1/seller/profile": {
+      "get": {
+        "operationId": "sellerProfile",
+        "tags": ["Seller API"],
+        "summary": "Get seller profile",
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "put": {
+        "operationId": "sellerUpdateProfile",
+        "tags": ["Seller API"],
+        "summary": "Update seller and partner profile",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateSellerProfile" } } }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/requests": {
+      "get": {
+        "operationId": "compatibilityListRequests",
+        "tags": ["Customer API — compatibility"],
+        "summary": "List own pickup requests (deprecated alias)",
+        "parameters": [{ "$ref": "#/components/parameters/statusFilter" }, { "$ref": "#/components/parameters/page" }],
+        "responses": { "200": { "$ref": "#/components/responses/Ok" }, "401": { "$ref": "#/components/responses/Unauthorized" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "post": {
+        "operationId": "compatibilityCreateRequest",
+        "tags": ["Customer API — compatibility"],
+        "summary": "Create pickup request and items (deprecated alias)",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreatePickupRequest" } } }
+        },
+        "responses": {
+          "201": { "$ref": "#/components/responses/Created" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/requests/{uuid}": {
+      "get": {
+        "operationId": "compatibilityShowRequest",
+        "tags": ["Customer API — compatibility"],
+        "summary": "Request detail (deprecated alias)",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/requests/{uuid}/cancel": {
+      "post": {
+        "operationId": "compatibilityCancelRequest",
+        "tags": ["Customer API — compatibility"],
+        "summary": "Cancel pickup request (deprecated alias)",
+        "parameters": [{ "$ref": "#/components/parameters/uuid" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "419": { "$ref": "#/components/responses/CsrfMismatch" },
+          "422": { "$ref": "#/components/responses/ValidationError" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    }
+  }
+}

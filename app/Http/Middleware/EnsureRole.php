@@ -26,6 +26,8 @@ class EnsureRole
         // Check if user status is active
         if ($user->status !== 'active') {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             return redirect()->route('login')->with('error', 'Your account is inactive or pending verification.');
         }
 

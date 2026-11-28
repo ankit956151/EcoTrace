@@ -16,6 +16,9 @@ return [
 
     'default' => env('MAIL_MAILER', 'log'),
 
+    // Inbox that receives public contact-form inquiries.
+    'contact_address' => env('MAIL_CONTACT_ADDRESS'),
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations

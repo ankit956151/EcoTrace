@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasPublicUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,9 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PickupRequest extends Model
 {
-    use HasFactory;
+    use HasFactory, HasPublicUuid;
 
     protected $fillable = [
+        'uuid',
         'reference_no',
         'user_id',
         'organization_id',
@@ -51,7 +53,16 @@ class PickupRequest extends Model
 
     public function activeAssignment(): HasOne
     {
-        return $this->hasOne(Assignment::class)->whereIn('status', ['offered', 'accepted'])->latestOfMany();
+        return $this->hasOne(Assignment::class)->whereIn('status', ['offered', 'accepted', 'in_transit', 'collected', 'received', 'completed'])->latestOfMany();
+    }
+
+    /**
+     * The assignment that actually fulfilled this request (any stage other
+     * than withdrawn/declined). Used for outcome attribution and certificates.
+     */
+    public function latestAssignment(): HasOne
+    {
+        return $this->hasOne(Assignment::class)->whereNotIn('status', ['withdrawn', 'declined'])->latestOfMany();
     }
 
     public function events(): HasMany
