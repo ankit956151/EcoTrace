@@ -25,3 +25,6 @@ yarn-error.log
 # Stray curl cookie jars
 -b
 /-*.jar
+
+# Local project documentation folder
+/EWaste_Management_System_Documentation/
