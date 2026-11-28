@@ -14,6 +14,12 @@ vendor
 
 # 2. Ignore common files/directories we don't need
 fly.toml
+bin/
+docs/
+EWaste_Management_System_Documentation/
+tests/
+.phpunit.result.cache
+*.bat
 .vscode
 .idea
 **/*node_modules
