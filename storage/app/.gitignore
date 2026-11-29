@@ -1,4 +1,6 @@
 *
+!chatbot/
+!chatbot/**
 !private/
 !public/
 !.gitignore

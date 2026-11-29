@@ -1,0 +1,75 @@
+## About EcoTrace
+Page: /about
+EcoTrace is an accredited e-waste collection, chain-of-custody traceability, and certified recycling platform across India. It connects households, businesses, and institutions with CPCB and SPCB authorized collection and recycling partners. EcoTrace ensures zero-landfill disposal, NIST SP 800-88 data sanitization, and an auditable digital trail from doorstep pickup to final recycling certificate.
+
+## Accepted E-Waste Categories
+Page: /
+EcoTrace accepts 10 electronic waste categories:
+1. Smartphones & Mobile Phones: flagship smartphones, 4G/5G devices, feature phones, charging docks, accessories.
+2. Laptops & Portable Computers: ultrabooks, business laptops, MacBooks, Chromebooks, workstations, chargers.
+3. Tablets & E-Readers: iPads, Android tablets, Kindle e-readers, graphic drawing pads.
+4. Desktop Computers & Workstations: tower PCs, small-form-factor units, servers, NAS appliances, chassis.
+5. Monitors & Visual Displays: IPS/OLED monitors, CRT screens, digital signage, televisions.
+6. Printers & Office Peripherals: laser/inkjet printers, scanners, copiers, toner cartridges.
+7. Batteries & Energy Storage: lithium-ion cells, lead-acid inverter batteries, power banks, UPS battery banks.
+8. Electronic Components & PCBs: motherboards, CPUs, RAM, GPUs, power supplies, network cards.
+9. Large White Goods & Appliances: refrigerators, washing machines, microwaves, air conditioner compressors, heat pumps.
+10. Consumer Audio & Visual Tech: amplifiers, speakers, digital cameras, gaming consoles, streaming players.
+
+## EcoTrace Services
+Page: /services
+EcoTrace provides five core lifecycle services:
+1. E-Waste Collection: Scheduled doorstep pickup for residential, institutional, and commercial electronic surplus with digital handover receipts and on-site weighing.
+2. Electronics Recycling: Certified mechanical shredding, hydrometallurgical separation, and circular material recovery (98%+ recovery rates for copper, gold, aluminum, and polymers under pollution board supervision).
+3. Refurbishment and Reuse: Diagnostic testing, parts upgrading, and second-life distribution for functional devices to extend IT asset longevity.
+4. Corporate E-Waste Management: Enterprise ITAD (IT Asset Decommissioning), EPR quota fulfillment, Form-6 statutory transfer manifests, barcoded asset tagging, and Green Certificates.
+5. Secure Electronic Waste Disposal: NIST SP 800-88 compliant cryptographic wiping and physical degaussing/shredding for hard drives and SSDs with serialized destruction certificates.
+
+## Residential vs Enterprise Service Matrix
+Page: /services
+Residential E-Waste Collection (Households & Residents): 100% free doorstep pickup with no hidden transport or pickup fees, flexible morning and evening slots, instant digital handover confirmation, and a downloadable Green Certificate per request.
+Corporate ITAD & EPR Compliance (Commercial & IT Parks): Dedicated enterprise SLA, NIST SP 800-88 serialized drive sanitization, Form-6 statutory pollution board manifests, barcoded asset tagging, and a dedicated account manager for multi-site rollouts.
+
+## How EcoTrace Works (Business Flow & Chain of Custody)
+Page: /how-it-works
+EcoTrace operates in a 6-step transparent chain of custody:
+1. Customer Submits Request: Select electronic items, quantities, and preferred doorstep pickup window.
+2. Admin Reviews & Assigns Partner: EcoTrace reviews the request and dispatches the nearest verified, CPCB/SPCB accredited collection partner.
+3. Partner Collects E-Waste: The authorized partner arrives with protective transit bins, verifies devices, weighs bulk hardware, and issues a digital receipt.
+4. Real-Time Status Tracking: Every custody transfer and transport milestone updates in the customer portal with timestamps.
+5. Safe Processing & Outcome Recorded: Devices are graded at authorized facilities for refurbishment, parts harvesting, or zero-landfill mineral recovery.
+6. Official Recycling Certificate: The customer tracks the final outcome, CO2 reduction metrics, and downloads an authenticated Green Certificate.
+
+## Data Security & Privacy
+Page: /privacy
+EcoTrace enforces strict zero-retention data policies compliant with India's Digital Personal Data Protection Act. Storage drives (HDDs, SSDs, flash cards) undergo NIST SP 800-88 cryptographic wiping or industrial physical shredding into 2mm fragments before dismantling. Personal contact details are shared only with the assigned collection partner to complete physical pickup.
+
+## Recycling Certificates & Tracking
+Page: /how-it-works
+Every completed pickup request includes real-time milestone tracking in the customer portal and generates a serialized, printable Certificate of Recycling (Green Certificate) for personal records or corporate ESG/EPR reporting.
+
+## Customer Account & Pickup Booking
+Page: /register
+Households and businesses can register as an "E-Waste Generator" at /register (or sign in at /login). Once logged in to the Customer Portal, you can submit a new e-waste pickup request, track active pickups in real time, view collection history, and download recycling certificates.
+
+## Collection Partner Onboarding
+Page: /register
+Authorized logistics providers and recyclers with valid SPCB/CPCB permits can register as a "Collection Partner" at /register by providing their company name and SPCB/CPCB registration number. Partner profiles undergo compliance document review before receiving live dispatch assignments.
+
+## Operations Gallery & Knowledge Blog
+Page: /gallery
+The Operations Gallery (/gallery) showcases photographed field records of doorstep pickups, facility intake, sorting floors, and processing outcomes, filterable by category. The Environmental Journal Blog (/blog) publishes articles on EPR mandates, battery safety, ITAD, and circular-economy engineering.
+
+## Frequently Asked Questions (FAQ)
+Page: /faq
+- Is residential pickup free? Yes, standard household e-waste pickups are 100% free.
+- Do I need to pack items in boxes? No, drivers arrive with protective transit bins and anti-static wraps.
+- Can corporate accounts witness drive destruction? Yes, on-site degaussing and shredding with video recording and barcoded custody transfers are available for commercial accounts.
+- What items are prohibited? Radioactive devices, bio-medical waste, explosives, and non-electronic chemical waste are strictly prohibited (/terms).
+
+## Contact & Support
+Page: /contact
+Email: support@ecotrace.test (general support) and partners@ecotrace.test (partner inquiries).
+Customer Helpline: +91 1800 233 4567 (Toll-Free, Mon–Sat, 09:00 AM – 06:30 PM) and +91 98765 43210 (HQ operations).
+Central Operations Hub: Plot C-22, BKC Environmental Logistics Corridor, Bandra Kurla Complex, Mumbai, Maharashtra 400051.
+You can also submit an online inquiry form at /contact.
