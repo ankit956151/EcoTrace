@@ -30,7 +30,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="font-bold text-slate-900 text-sm">{{ str_replace('_', ' ', $log->action) }}</h4>
-                                <span class="text-slate-400 text-[11px] flex-shrink-0" title="{{ $log->created_at }}">{{ $log->created_at->diffForHumans() }}</span>
+                                <span class="text-slate-500 text-[11px] flex-shrink-0" title="{{ $log->created_at }}">{{ $log->created_at->diffForHumans() }}</span>
                             </div>
                             <p class="text-slate-600 mt-1 leading-relaxed">
                                 By {{ $log->user->name ?? 'System' }}
@@ -38,7 +38,7 @@
                                     on {{ $log->target_type }} #{{ $log->target_id }}
                                 @endif
                                 @if(!empty($log->metadata))
-                                    <span class="text-slate-400">&bull; {{ json_encode($log->metadata) }}</span>
+                                    <span class="text-slate-500">&bull; {{ json_encode($log->metadata) }}</span>
                                 @endif
                             </p>
                         </div>

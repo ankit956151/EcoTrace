@@ -43,19 +43,19 @@
     }
 
     function handoverForm() {
-        return '<form data-handover class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 sm:p-5 space-y-4" novalidate>' +
+        return '<form data-handover class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-6 space-y-4" novalidate>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-                '<div data-field><label class="block text-xs font-semibold text-slate-700 mb-1" for="actual_weight_kg">Actual weight collected (kg)</label>' +
-                    '<input id="actual_weight_kg" name="actual_weight_kg" type="number" step="0.1" min="0.1" placeholder="e.g. 12.5" required class="w-full min-h-[44px] rounded-lg border-slate-300 text-sm"></div>' +
-                '<div data-field><label class="block text-xs font-semibold text-slate-700 mb-1" for="collector_signature">Collector name / signature</label>' +
-                    '<input id="collector_signature" name="collector_signature" placeholder="e.g. R. Sharma" required class="w-full min-h-[44px] rounded-lg border-slate-300 text-sm"></div>' +
+                '<div data-field><label class="form-label" for="actual_weight_kg">Actual weight collected (kg)</label>' +
+                    '<input id="actual_weight_kg" name="actual_weight_kg" type="number" step="0.1" min="0.1" placeholder="e.g. 12.5" required class="form-input"></div>' +
+                '<div data-field><label class="form-label" for="collector_signature">Collector name / signature</label>' +
+                    '<input id="collector_signature" name="collector_signature" placeholder="e.g. R. Sharma" required class="form-input"></div>' +
             '</div>' +
             '<div data-field><label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">' +
                 '<input type="checkbox" name="customer_acknowledged" value="1" class="mt-0.5 rounded border-slate-300 text-brand-700 focus:ring-brand-700/30">' +
                 '<span>Customer acknowledged the doorstep handover.</span></label></div>' +
-            '<div data-field><label class="block text-xs font-semibold text-slate-700 mb-1" for="collector_notes">Collector notes (optional)</label>' +
-                '<textarea id="collector_notes" name="collector_notes" rows="2" placeholder="Condition notes, access issues…" class="w-full rounded-lg border-slate-300 text-sm"></textarea></div>' +
-            '<button type="submit" class="btn-accent">Record doorstep handover</button>' +
+            '<div data-field><label class="form-label" for="collector_notes">Collector notes (optional)</label>' +
+                '<textarea id="collector_notes" name="collector_notes" rows="2" placeholder="Condition notes, access issues…" class="form-input"></textarea></div>' +
+            '<button type="submit" class="btn-primary rounded-full px-6">Record Doorstep Handover</button>' +
             '</form>';
     }
 
@@ -64,24 +64,24 @@
         const status = assignment.status;
 
         if (status === 'offered') {
-            actions.innerHTML = '<p class="text-xs text-slate-600">Accept to own this pickup, or decline to return it to the central dispatch pool for re-assignment.</p>' +
+            actions.innerHTML = '<p class="text-xs sm:text-sm text-slate-600">Accept to own this pickup, or decline to return it to the central dispatch pool.</p>' +
                 '<div class="flex flex-wrap items-center gap-3">' +
-                actionButton('Accept assignment', 'accepted', 'btn-primary') +
-                actionButton('Decline offer', 'declined', 'btn-outline text-rose-700 border-rose-200 hover:bg-rose-50') +
+                actionButton('Accept Assignment', 'accepted', 'btn-primary rounded-full px-5') +
+                actionButton('Decline Offer', 'declined', 'btn-outline rounded-full px-5 text-rose-700 border-rose-200 hover:bg-rose-50') +
                 '</div>';
         } else if (status === 'accepted') {
-            actions.innerHTML = '<p class="text-xs text-slate-600">Assignment accepted. Notify dispatch when the driver starts the route.</p>' +
-                actionButton('Mark driver en route', 'in_transit', 'btn-primary');
+            actions.innerHTML = '<p class="text-xs sm:text-sm text-slate-600">Assignment accepted. Notify dispatch when the driver starts the route.</p>' +
+                actionButton('Mark Driver En Route', 'in_transit', 'btn-primary rounded-full px-5');
         } else if (status === 'in_transit') {
-            actions.innerHTML = '<p class="text-xs text-slate-600">When the driver takes custody of the devices, record the handover evidence — weight, collector name and customer acknowledgement are all required.</p>' + handoverForm();
+            actions.innerHTML = '<p class="text-xs sm:text-sm text-slate-600">When the driver takes custody of the devices, record the handover evidence below.</p>' + handoverForm();
         } else if (status === 'collected') {
-            actions.innerHTML = '<p class="text-xs text-slate-600">Handover recorded. Confirm receipt at your recycling facility to continue.</p>' +
-                actionButton('Confirm received at facility', 'received', 'btn-primary');
+            actions.innerHTML = '<p class="text-xs sm:text-sm text-slate-600">Handover recorded. Confirm receipt at your recycling facility to continue.</p>' +
+                actionButton('Confirm Received at Facility', 'received', 'btn-primary rounded-full px-5');
         } else if (status === 'received') {
-            actions.innerHTML = '<p class="text-xs text-slate-600">Devices are at the facility. Mark the order completed once processing and record-keeping are finished.</p>' +
-                actionButton('Mark completed & recycled', 'completed', 'btn-accent');
+            actions.innerHTML = '<p class="text-xs sm:text-sm text-slate-600">Devices are at the facility. Mark the order completed once processing is finished.</p>' +
+                actionButton('Mark Completed & Recycled', 'completed', 'btn-primary rounded-full px-5');
         } else if (status === 'declined') {
-            actions.innerHTML = '<div class="text-xs font-semibold text-slate-700 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">Offer declined. This pickup returned to the central dispatch pool for re-assignment.</div>';
+            actions.innerHTML = '<div class="text-xs font-semibold text-slate-700 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">Offer declined. This pickup returned to the central dispatch pool.</div>';
         } else {
             actions.innerHTML = '<div class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-4 py-3 rounded-xl border border-emerald-200">Lifecycle completed — this order is archived in your collection history.</div>';
         }
@@ -97,18 +97,18 @@
         }
         evidence.classList.remove('hidden');
         evidenceBody.innerHTML =
-            '<div class="px-4 sm:px-5 py-4 border-b border-r border-emerald-900/70 lg:border-b-0">' +
-                '<dt class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Weight</dt>' +
-                '<dd class="mt-1 text-lg font-extrabold font-heading tabular-nums text-lime-300">' + ui.formatWeight(collected.actual_weight_kg) + '</dd></div>' +
-            '<div class="px-4 sm:px-5 py-4 border-b border-emerald-900/70 lg:border-b-0 lg:border-r">' +
-                '<dt class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Collector signature</dt>' +
-                '<dd class="mt-1 font-mono text-xs font-semibold text-emerald-50 break-all">' + ui.esc(collected.collector_signature_token || '—') + '</dd></div>' +
-            '<div class="px-4 sm:px-5 py-4 border-r border-emerald-900/70">' +
-                '<dt class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Customer acknowledgement</dt>' +
-                '<dd class="mt-1 text-sm font-bold ' + (collected.customer_acknowledgement ? 'text-emerald-300' : 'text-amber-300') + '">' + (collected.customer_acknowledgement ? 'Confirmed' : 'Not confirmed') + '</dd></div>' +
-            '<div class="px-4 sm:px-5 py-4">' +
-                '<dt class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Recorded</dt>' +
-                '<dd class="mt-1 text-sm font-bold text-emerald-50 tabular-nums">' + ui.formatDate(collected.event_time) + '</dd></div>';
+            '<div class="p-4 sm:p-6">' +
+                '<dt class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weight</dt>' +
+                '<dd class="mt-1 text-lg font-extrabold font-heading tabular-nums text-brand-700">' + ui.formatWeight(collected.actual_weight_kg) + '</dd></div>' +
+            '<div class="p-4 sm:p-6">' +
+                '<dt class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Collector signature</dt>' +
+                '<dd class="mt-1 font-mono text-xs font-semibold text-slate-900 break-all">' + ui.esc(collected.collector_signature_token || '—') + '</dd></div>' +
+            '<div class="p-4 sm:p-6">' +
+                '<dt class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Customer acknowledgement</dt>' +
+                '<dd class="mt-1 text-sm font-bold ' + (collected.customer_acknowledgement ? 'text-emerald-700' : 'text-amber-700') + '">' + (collected.customer_acknowledgement ? 'Confirmed' : 'Not confirmed') + '</dd></div>' +
+            '<div class="p-4 sm:p-6">' +
+                '<dt class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Recorded</dt>' +
+                '<dd class="mt-1 text-sm font-bold text-slate-900 tabular-nums">' + ui.formatDate(collected.event_time) + '</dd></div>';
     }
 
     function renderCustomer() {
@@ -137,13 +137,18 @@
             itemsWrap.innerHTML = '<p class="text-center text-slate-400 py-6 text-xs">No items logged on this request.</p>';
             return;
         }
-        itemsWrap.innerHTML = '<table class="eco-table"><thead><tr><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Condition</th></tr></thead>' +
-            '<tbody class="divide-y divide-slate-100 text-xs">' + items.map(function (item) {
-                return '<tr><td class="font-bold text-slate-900">' + ui.esc((item.category && item.category.name) || 'Device') + '</td>' +
-                    '<td class="text-slate-800">' + ui.esc(item.item_name) + '</td>' +
-                    '<td class="font-bold text-right tabular-nums">' + ui.esc(item.quantity) + '</td>' +
-                    '<td><span class="inline-block px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-700 capitalize">' + ui.esc(item.condition || '—') + '</span></td></tr>';
-            }).join('') + '</tbody></table>';
+        itemsWrap.innerHTML = '<ul class="divide-y divide-slate-100">' + items.map(function (item) {
+            return '<li class="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">' +
+                '<div class="min-w-0 flex-1 space-y-0.5">' +
+                    '<p class="font-bold text-slate-900 break-words">' + ui.esc((item.category && item.category.name) || 'Device') + '</p>' +
+                    '<p class="text-slate-600 break-words">' + ui.esc(item.item_name) + '</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-3 shrink-0">' +
+                    '<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 capitalize">' + ui.esc(item.condition || '—') + '</span>' +
+                    '<span class="font-bold text-slate-900 tabular-nums bg-emerald-50 text-brand-800 border border-emerald-100 px-2.5 py-1 rounded-full">' + ui.esc(item.quantity) + ' unit(s)</span>' +
+                '</div>' +
+            '</li>';
+        }).join('') + '</ul>';
     }
 
     function render() {

@@ -49,7 +49,7 @@
 
             <div>
                 <label for="slug" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                    URL Slug <span class="text-slate-400 font-normal">(Leave empty to auto-generate)</span>
+                    URL Slug <span class="text-slate-500 font-normal">(Leave empty to auto-generate)</span>
                 </label>
                 <input type="text" id="slug" name="slug" value="{{ old('slug') }}" placeholder="mandatory-epr-compliance-framework" class="w-full text-xs rounded-xl border border-slate-300 p-3 text-slate-800 focus:ring-2 focus:ring-emerald-500 font-mono">
                 @error('slug') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror

@@ -4,103 +4,126 @@
 @section('account-section', 'Overview')
 
 @section('content')
-<div class="space-y-5 sm:space-y-6" data-page="customer-dashboard">
-    <section class="relative overflow-hidden rounded-2xl bg-brand-950 text-white shadow-sm" aria-labelledby="welcome-heading">
-        <div class="absolute inset-0 pointer-events-none" aria-hidden="true"
-             style="background-image: linear-gradient(to right, rgb(163 230 53 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(163 230 53 / 0.06) 1px, transparent 1px); background-size: 40px 40px;"></div>
-        <div class="relative px-6 py-7 sm:px-8 sm:py-9 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
-            <div class="md:col-span-7 space-y-3.5">
-                <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-lime-300">
-                    <span class="inline-flex w-2 h-2 rounded-full bg-lime-400" aria-hidden="true"></span>
-                    Generator Dashboard
-                </p>
-                <h1 id="welcome-heading" class="text-2xl sm:text-4xl font-extrabold tracking-tight font-heading text-white text-balance leading-[1.15]">
-                    Welcome back, <span data-bind="customer-name">…</span>
-                </h1>
-                <p class="text-sm sm:text-base text-emerald-100/80 leading-relaxed max-w-md">
-                    Track your pickups, download recycling certificates, and manage everything from one place.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                    <a href="{{ route('customer.requests.create') }}" class="btn-accent justify-center">Request Collection</a>
-                    <a href="{{ route('customer.history') }}" class="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg text-sm font-semibold text-emerald-100 border border-emerald-800 hover:bg-emerald-900 hover:text-white transition-colors">History &amp; Certificates</a>
-                </div>
-            </div>
-            <div class="md:col-span-5">
-                <div class="rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm p-5 sm:p-6">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-400">Account Snapshot</p>
-                    <dl class="mt-4 grid grid-cols-3 gap-3 divide-x divide-white/10">
-                        <div class="pr-3">
-                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Total<br>Requests</dt>
-                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-white" data-bind="total-requests">0</dd>
-                        </div>
-                        <div class="px-3">
-                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">In<br>Progress</dt>
-                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-lime-300" data-bind="active-requests">0</dd>
-                        </div>
-                        <div class="pl-3">
-                            <dt class="text-[10px] sm:text-[11px] font-semibold text-emerald-200/70 leading-tight">Completed</dt>
-                            <dd class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tabular-nums text-emerald-300" data-bind="completed-requests">0</dd>
-                        </div>
-                    </dl>
-                    <a href="{{ route('customer.requests.index') }}" class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs font-semibold text-emerald-200 hover:text-white transition-colors">
-                        View all my requests
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                    </a>
-                </div>
-            </div>
+<div class="space-y-6" data-page="customer-dashboard">
+    {{-- 1. Minimal Welcome & Quick-Action Bar --}}
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" aria-labelledby="welcome-heading">
+        <div class="min-w-0">
+            <h1 id="welcome-heading" class="text-2xl sm:text-3xl font-extrabold font-heading tracking-tight text-slate-900 truncate">
+                Welcome back, <span data-bind="customer-name">{{ auth()->user()->name }}</span>
+            </h1>
+            <p class="mt-1 text-xs sm:text-sm text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="sr-only">Generator Dashboard ·</span>
+                <span>{{ auth()->user()->city ? auth()->user()->city . ' · ' : '' }}Member since {{ auth()->user()->created_at->format('M Y') }}</span>
+                <span class="text-slate-300" aria-hidden="true">·</span>
+                <span class="font-semibold text-brand-700 tabular-nums"><span data-bind="total-weight">0 kg</span> recycled</span>
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="{{ route('customer.requests.create') }}" class="btn-primary rounded-full px-5 flex-1 sm:flex-none justify-center">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>New Pickup</span>
+            </a>
+
+            <a href="{{ route('customer.requests.index') }}"
+               title="All orders"
+               aria-label="All orders"
+               class="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-600 hover:border-brand-600 hover:text-brand-700 flex items-center justify-center shadow-xs transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+            </a>
+
+            <a href="{{ route('customer.history') }}"
+               title="Certificates & history"
+               aria-label="Certificates and history"
+               class="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-600 hover:border-brand-600 hover:text-brand-700 flex items-center justify-center shadow-xs transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+            </a>
+
+            <a href="{{ route('customer.profile') }}"
+               title="Profile & address"
+               aria-label="Profile and address"
+               class="w-11 h-11 rounded-full bg-white border border-slate-200/90 text-slate-600 hover:border-brand-600 hover:text-brand-700 flex items-center justify-center shadow-xs transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </a>
         </div>
     </section>
 
-    <div id="customer-stats" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"></div>
+    {{-- 2. Responsive 12-Column Enterprise Grid --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {{-- Summary Strip: Full width on mobile/tablet, right column top on desktop? Better: Top summary strip across 12 cols on mobile/tablet OR 4-col right rail on desktop --}}
+        <div class="lg:col-span-8 space-y-6 min-w-0">
+            {{-- Live Order Tracker (Shown when an order is in progress) --}}
+            <section id="active-order-spotlight" class="hidden" aria-label="Active order progress"></section>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 items-start">
-        <section class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden" aria-labelledby="recent-requests-heading">
-            <div class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Recent Orders</p>
-                    <h2 id="recent-requests-heading" class="mt-0.5 text-base font-bold text-slate-900 tracking-tight">Your Latest Pickups</h2>
-                </div>
-                <a href="{{ route('customer.requests.index') }}" class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-800 min-h-[44px] px-2">View All</a>
-            </div>
-            <div id="recent-requests"></div>
-        </section>
+            {{-- Recent Orders --}}
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden" aria-labelledby="recent-requests-heading">
+                <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="recent-requests-heading" class="text-base font-bold text-slate-900 tracking-tight">Recent Orders</h2>
 
-        <div class="space-y-5">
-            <section id="certificates-banner" class="hidden rounded-2xl border border-lime-300 bg-lime-50 p-5" aria-labelledby="certificates-heading">
-                <div class="flex items-start gap-3">
-                    <span class="w-10 h-10 shrink-0 rounded-xl bg-lime-200 text-lime-900 flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </span>
-                    <div class="min-w-0">
-                        <h2 id="certificates-heading" class="text-sm font-bold text-lime-950 tracking-tight">Certificates Available</h2>
-                        <p class="mt-1 text-xs text-lime-900/90 leading-relaxed"><span data-bind="completed-requests">0</span> completed collection(s) — your recycling certificate is ready to view and print.</p>
-                        <a href="{{ route('customer.history') }}" class="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-lime-900 hover:text-lime-950 underline underline-offset-2">Open Collection History</a>
+                    <div class="flex items-center gap-2">
+                        <div class="inline-flex items-center p-1 rounded-full bg-slate-100" role="group" aria-label="Filter recent orders">
+                            <button type="button" data-order-filter="all" aria-pressed="true" class="order-filter-btn px-3 min-h-[34px] rounded-full text-xs font-semibold transition-colors bg-white text-slate-900 shadow-xs cursor-pointer">
+                                All
+                            </button>
+                            <button type="button" data-order-filter="active" aria-pressed="false" class="order-filter-btn px-3 min-h-[34px] rounded-full text-xs font-semibold transition-colors text-slate-600 hover:text-slate-900 cursor-pointer">
+                                Active
+                            </button>
+                            <button type="button" data-order-filter="completed" aria-pressed="false" class="order-filter-btn px-3 min-h-[34px] rounded-full text-xs font-semibold transition-colors text-slate-600 hover:text-slate-900 cursor-pointer">
+                                Done
+                            </button>
+                        </div>
+
+                        <a href="{{ route('customer.requests.index') }}"
+                           title="View all orders"
+                           aria-label="View all orders"
+                           class="w-9 h-9 rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand-700 flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
                     </div>
                 </div>
-            </section>
 
-            <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5" aria-labelledby="quick-actions-heading">
-                <h2 id="quick-actions-heading" class="text-sm font-bold text-slate-900 tracking-tight">Quick Actions</h2>
-                <div class="mt-3 grid grid-cols-2 gap-2">
-                    <a href="{{ route('customer.requests.create') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
-                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">+</span>
-                        <span class="text-xs font-bold text-slate-800 leading-snug">New Pickup</span>
-                    </a>
-                    <a href="{{ route('customer.requests.index') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
-                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">≡</span>
-                        <span class="text-xs font-bold text-slate-800 leading-snug">My Requests</span>
-                    </a>
-                    <a href="{{ route('customer.history') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
-                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">✓</span>
-                        <span class="text-xs font-bold text-slate-800 leading-snug">History</span>
-                    </a>
-                    <a href="{{ route('customer.notifications') }}" class="group flex flex-col items-start gap-2 p-3 rounded-xl border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors">
-                        <span class="w-9 h-9 rounded-lg bg-emerald-100 text-brand-700 flex items-center justify-center">!</span>
-                        <span class="text-xs font-bold text-slate-800 leading-snug">Notifications</span>
-                    </a>
-                </div>
+                <div id="recent-requests"></div>
             </section>
         </div>
+
+        {{-- Right 4-Col Rail on Desktop (1024px–1920px), Clean Top/Bottom Grid on Tablet & Mobile --}}
+        <aside class="lg:col-span-4 space-y-6 min-w-0 order-first lg:order-last" aria-label="Account summary">
+            <section aria-label="Order summary">
+                <div id="customer-stats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4"></div>
+            </section>
+
+            {{-- Compact Account Info Card (Desktop/Tablet) --}}
+            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-4" aria-labelledby="account-card-heading">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 id="account-card-heading" class="text-sm font-bold text-slate-900">Account</h2>
+                    <a href="{{ route('customer.profile') }}" class="text-xs font-semibold text-brand-700 hover:text-brand-800 hover:underline">Manage</a>
+                </div>
+                <dl class="space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-slate-500">Email</dt>
+                        <dd class="font-medium text-slate-800 truncate">{{ auth()->user()->email }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-slate-500">Pickup City</dt>
+                        <dd class="font-medium text-slate-800 truncate">{{ auth()->user()->city ?? 'Not set' }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-slate-500">Items Recycled</dt>
+                        <dd class="font-semibold text-brand-700 tabular-nums" data-bind="total-items">0</dd>
+                    </div>
+                </dl>
+            </section>
+        </aside>
     </div>
 </div>
 @endsection

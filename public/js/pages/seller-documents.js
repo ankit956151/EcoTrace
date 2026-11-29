@@ -26,14 +26,14 @@
                 '<span>' + (doc.verification_status === 'rejected' ? 'Re-upload corrected file' : 'Replace this file') + '</span>' +
                 '<svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
             '</summary>' +
-            '<form data-replace="' + ui.esc(doc.uuid) + '" class="px-4 pb-4 pt-1 space-y-3 border-t border-slate-100" novalidate>' +
-                '<div data-field><label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Permit / registration number</label>' +
-                    '<input name="document_number" value="' + ui.esc(doc.document_number || '') + '" required class="w-full min-h-[44px] rounded-lg border-slate-300 text-sm"></div>' +
-                '<div data-field><label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">Expiration date</label>' +
-                    '<input name="expires_at" type="date" value="' + ui.esc(doc.expiry_date || '') + '" required class="w-full min-h-[44px] rounded-lg border-slate-300 text-sm"></div>' +
-                '<div data-field><label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">New file</label>' +
-                    '<input type="file" name="document_file" required accept=".pdf,.png,.jpg,.jpeg" class="w-full text-xs text-slate-700 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-slate-800 file:text-white file:text-xs file:font-semibold border border-slate-300 rounded-lg p-1.5"></div>' +
-                '<button type="submit" class="btn-primary text-xs justify-center w-full sm:w-auto">Submit replacement for review</button>' +
+            '<form data-replace="' + ui.esc(doc.uuid) + '" class="px-4 pb-4 pt-3 space-y-3 border-t border-slate-100" novalidate>' +
+                '<div data-field><label class="form-label">Permit / registration number</label>' +
+                    '<input name="document_number" value="' + ui.esc(doc.document_number || '') + '" required class="form-input"></div>' +
+                '<div data-field><label class="form-label">Expiration date</label>' +
+                    '<input name="expires_at" type="date" value="' + ui.esc(doc.expiry_date || '') + '" required class="form-input"></div>' +
+                '<div data-field><label class="form-label">New file</label>' +
+                    '<input type="file" name="document_file" required accept=".pdf,.png,.jpg,.jpeg" class="w-full text-xs text-slate-700 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-brand-700 file:text-white file:text-xs file:font-semibold border border-slate-300 rounded-lg p-1.5 bg-white"></div>' +
+                '<button type="submit" class="btn-primary rounded-full text-xs justify-center w-full sm:w-auto">Submit Replacement</button>' +
             '</form></details>';
     }
 
@@ -41,25 +41,25 @@
         const approved = doc.verification_status === 'approved';
         const canPreview = ['application/pdf', 'image/png', 'image/jpeg'].indexOf(String(doc.mime_type || '').toLowerCase()) !== -1;
 
-        return '<li class="p-4 sm:p-5 space-y-3">' +
+        return '<li class="p-4 sm:p-6 space-y-3">' +
             '<div class="flex items-start gap-3">' +
-                '<span class="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">' +
+                '<span class="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">' +
                     '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></span>' +
                 '<div class="min-w-0 flex-1">' +
-                    '<div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-bold text-slate-900 truncate">' +
+                    '<div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-bold text-slate-900 break-words">' +
                         ui.esc(typeLabels[doc.document_type] || String(doc.document_type || '').replace(/_/g, ' ')) + '</h3>' + ui.badge(doc.verification_status) + '</div>' +
-                    '<p class="mt-1 text-[11px] text-slate-500 truncate" title="' + ui.esc(doc.original_filename) + '">' + ui.esc(doc.original_filename) + '</p>' +
-                    '<dl class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">' +
-                        '<div class="flex gap-1"><dt class="text-slate-400">Reg:</dt><dd class="font-mono font-semibold text-slate-700 break-all">' + ui.esc(doc.document_number || 'not recorded') + '</dd></div>' +
-                        '<div class="flex gap-1"><dt class="text-slate-400">Expires:</dt><dd class="font-semibold">' + ui.esc(doc.expiry_date || 'Permanent') + '</dd></div>' +
-                        '<div class="flex gap-1"><dt class="text-slate-400">Size:</dt><dd class="font-semibold tabular-nums">' + sizeLabel(doc.file_size) + '</dd></div>' +
-                        '<div class="flex gap-1"><dt class="text-slate-400">Uploaded:</dt><dd class="font-semibold">' + ui.formatDate(doc.created_at) + '</dd></div>' +
+                    '<p class="mt-1 text-xs text-slate-500 break-all" title="' + ui.esc(doc.original_filename) + '">' + ui.esc(doc.original_filename) + '</p>' +
+                    '<dl class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">' +
+                        '<div class="flex gap-1"><dt class="text-slate-500">Reg:</dt><dd class="font-mono font-semibold text-slate-700 break-all">' + ui.esc(doc.document_number || 'not recorded') + '</dd></div>' +
+                        '<div class="flex gap-1"><dt class="text-slate-500">Expires:</dt><dd class="font-semibold">' + ui.esc(doc.expiry_date || 'Permanent') + '</dd></div>' +
+                        '<div class="flex gap-1"><dt class="text-slate-500">Size:</dt><dd class="font-semibold tabular-nums">' + sizeLabel(doc.file_size) + '</dd></div>' +
+                        '<div class="flex gap-1"><dt class="text-slate-500">Uploaded:</dt><dd class="font-semibold">' + ui.formatDate(doc.created_at) + '</dd></div>' +
                     '</dl></div></div>' +
             '<div class="flex flex-wrap items-center gap-2 sm:pl-[3.25rem]">' +
-                (canPreview ? '<a href="' + ui.esc(doc.view_url) + '" target="_blank" rel="noopener" class="btn-outline text-xs">View</a>' : '') +
-                '<a href="' + ui.esc(doc.download_url) + '" class="btn-outline text-xs">Download</a>' +
-                (approved ? '<span class="text-[11px] text-slate-400">Approved file is locked</span>' :
-                    '<button type="button" data-delete="' + ui.esc(doc.uuid) + '" class="btn-outline text-xs text-rose-700 border-rose-200 hover:bg-rose-50">Delete</button>') +
+                (canPreview ? '<a href="' + ui.esc(doc.view_url) + '" target="_blank" rel="noopener" class="btn-outline btn-sm rounded-full text-xs">View</a>' : '') +
+                '<a href="' + ui.esc(doc.download_url) + '" class="btn-outline btn-sm rounded-full text-xs">Download</a>' +
+                (approved ? '<span class="text-xs text-slate-500">Approved file is locked</span>' :
+                    '<button type="button" data-delete="' + ui.esc(doc.uuid) + '" class="btn-outline btn-sm rounded-full text-xs text-rose-700 border-rose-200 hover:bg-rose-50">Delete</button>') +
             '</div>' +
             (!approved ? replaceForm(doc) : '') +
             '</li>';

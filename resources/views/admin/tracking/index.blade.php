@@ -10,9 +10,12 @@
         subtitle="End-to-end auditability: driver dispatch, doorstep weighment, and dismantling facility receiving logs."
         :breadcrumbs="[
             'Dashboard' => route('admin.dashboard'),
+            'Requests' => route('admin.requests.index'),
             'Tracking' => null
         ]"
     />
+
+    @include('admin.partials.operations-tabs')
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <x-stat-card

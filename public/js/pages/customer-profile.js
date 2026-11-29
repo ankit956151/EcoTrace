@@ -15,6 +15,14 @@
         profileForm.elements.phone.value = user.phone || '';
         profileForm.elements.city.value = user.city || '';
         profileForm.elements.address.value = user.address || '';
+
+        if (user.name) {
+            ui.setText('[data-bind="profile-name"]', user.name);
+            ui.setText('[data-bind="profile-initials"]', user.name.slice(0, 2).toUpperCase());
+        }
+        if (user.email) {
+            ui.setText('[data-bind="profile-email"]', user.email);
+        }
     }
 
     function load() {

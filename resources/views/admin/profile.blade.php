@@ -34,22 +34,22 @@
 
             <div class="space-y-3 text-xs">
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Security Clearance</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Security Clearance</span>
                     <span class="font-semibold text-slate-800">Tier-1 Root Operator (Full Read-Write)</span>
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">System Role</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">System Role</span>
                     <span class="font-semibold text-slate-800">Admin Control Unit</span>
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Audit Log Status</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Audit Log Status</span>
                     <span class="text-emerald-700 font-semibold flex items-center mt-0.5">
                         <svg class="w-3.5 h-3.5 mr-1 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                         Continuous Immutable Logging
                     </span>
                 </div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Active Since</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Active Since</span>
                     <span class="text-slate-600">{{ auth()->user()->created_at->format('M d, Y') }}</span>
                 </div>
             </div>

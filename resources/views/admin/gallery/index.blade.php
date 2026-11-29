@@ -44,7 +44,7 @@
                             <h3 class="text-sm font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem]">{{ $image->title }}</h3>
                             <p class="text-[11px] text-slate-500 line-clamp-2 leading-snug">{{ $image->description ?: 'No description provided.' }}</p>
                             <div class="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
-                                <span class="text-[10px] font-semibold text-slate-400 tabular-nums">Sort #{{ $image->sort_order }}</span>
+                                <span class="text-[10px] font-semibold text-slate-500 tabular-nums">Sort #{{ $image->sort_order }}</span>
                                 <div class="flex items-center gap-1.5">
                                     <a href="{{ route('admin.gallery.edit', $image) }}" class="btn-secondary btn-sm text-[11px]" aria-label="Edit {{ $image->title }}">Edit</a>
                                     <form action="{{ route('admin.gallery.destroy', $image) }}" method="POST" onsubmit="return confirm('Remove this image from the gallery? This cannot be undone.');">
@@ -65,7 +65,7 @@
             </div>
         @else
             <div class="p-12 text-center">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3" aria-hidden="true">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 mx-auto flex items-center justify-center mb-3" aria-hidden="true">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 </div>
                 <h3 class="text-sm font-bold text-slate-800">Gallery is empty</h3>

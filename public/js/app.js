@@ -495,4 +495,54 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // Subtle mouse-follow light glow on header/footer surfaces (desktop pointer only)
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+    if (!prefersReducedMotion && hasFinePointer) {
+        document.querySelectorAll('[data-cursor-glow]').forEach(surface => {
+            const orb = surface.querySelector('.cursor-glow-orb');
+            if (!orb) return;
+            let rafId = null;
+            let targetX = 0;
+            let targetY = 0;
+
+            surface.addEventListener('mousemove', (e) => {
+                const rect = surface.getBoundingClientRect();
+                targetX = e.clientX - rect.left;
+                targetY = e.clientY - rect.top;
+                if (!surface.classList.contains('is-glow-active')) {
+                    surface.classList.add('is-glow-active');
+                }
+                if (rafId === null) {
+                    rafId = window.requestAnimationFrame(() => {
+                        orb.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+                        rafId = null;
+                    });
+                }
+            });
+
+            surface.addEventListener('mouseleave', () => {
+                surface.classList.remove('is-glow-active');
+            });
+        });
+    }
+
+    // Smooth GSAP-style staggered reveal for footer columns
+    const footerCols = document.querySelectorAll('[data-footer-col]');
+    if (footerCols.length && !prefersReducedMotion && 'IntersectionObserver' in window) {
+        footerCols.forEach(col => col.classList.add('footer-reveal-pending'));
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.remove('footer-reveal-pending');
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        footerCols.forEach(col => observer.observe(col));
+    }
 });

@@ -24,15 +24,15 @@
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
             <h4 class="font-bold text-slate-900 border-b border-slate-100 pb-2">Profile Details</h4>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Email Address:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Email Address:</span>
                 <p class="font-semibold text-slate-800 break-all">{{ $customer->email }}</p>
             </div>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Phone:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Phone:</span>
                 <p class="font-semibold text-slate-800">{{ $customer->phone ?? 'Not provided' }}</p>
             </div>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Default Address:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Default Address:</span>
                 <p class="text-slate-700">{{ $customer->address ?? 'Not provided' }}</p>
                 <p class="text-slate-500">{{ $customer->city ?? 'Mumbai' }} ({{ $customer->postal_code ?? '' }})</p>
             </div>
@@ -67,7 +67,7 @@
                             @endforeach
                         @else
                             <tr>
-                                <td colspan="5" class="text-center text-slate-400 py-4">No collection requests created by this customer.</td>
+                                <td colspan="5" class="text-center text-slate-500 py-4">No collection requests created by this customer.</td>
                             </tr>
                         @endif
                     </tbody>

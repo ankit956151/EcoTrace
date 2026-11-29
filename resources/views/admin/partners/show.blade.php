@@ -41,22 +41,22 @@
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
             <h4 class="font-bold text-slate-900 border-b border-slate-100 pb-2">Accreditation Profile</h4>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Authorized Representative:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Authorized Representative:</span>
                 <p class="font-semibold text-slate-800">{{ $partner->user->name ?? 'Representative' }}</p>
                 <p class="text-slate-500">{{ $partner->user->email ?? '' }} &bull; {{ $partner->user->phone ?? '+91 N/A' }}</p>
             </div>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Logistics Coverage Areas:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Logistics Coverage Areas:</span>
                 <p class="font-semibold text-brand-900">{{ implode(', ', $partner->service_areas ?? ['Mumbai']) }}</p>
             </div>
             <div>
-                <span class="text-slate-400 block text-[11px] uppercase font-bold">Verification Timestamp:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold">Verification Timestamp:</span>
                 <p class="text-slate-700">{{ $partner->verified_at ? $partner->verified_at->format('M d, Y') : 'Pending verification review' }}</p>
             </div>
 
             <!-- Uploaded Compliance Documents -->
             <div class="pt-4 border-t border-slate-100">
-                <span class="text-slate-400 block text-[11px] uppercase font-bold mb-2">Compliance Licenses & Permits:</span>
+                <span class="text-slate-500 block text-[11px] uppercase font-bold mb-2">Compliance Licenses & Permits:</span>
                 @if($partner->documents && $partner->documents->count() > 0)
                     <div class="space-y-2">
                         @foreach($partner->documents as $doc)
@@ -81,7 +81,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="text-slate-400 italic">No compliance documents uploaded yet.</p>
+                    <p class="text-slate-500 italic">No compliance documents uploaded yet.</p>
                 @endif
             </div>
         </div>
@@ -113,7 +113,7 @@
                             @endforeach
                         @else
                             <tr>
-                                <td colspan="4" class="text-center text-slate-400 py-4">No jobs assigned yet.</td>
+                                <td colspan="4" class="text-center text-slate-500 py-4">No jobs assigned yet.</td>
                             </tr>
                         @endif
                     </tbody>

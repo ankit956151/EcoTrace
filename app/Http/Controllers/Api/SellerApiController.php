@@ -27,15 +27,39 @@ class SellerApiController extends BaseApiController
     {
         $partner = $this->partnerProfile($request);
 
+        $baseQuery = Assignment::where('partner_id', $partner->id);
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $pendingOffers = (int) ($statusCounts['offered'] ?? 0);
+        $acceptedCount = (int) ($statusCounts['accepted'] ?? 0);
+        $inTransitCount = (int) ($statusCounts['in_transit'] ?? 0);
+        $collectedCount = (int) ($statusCounts['collected'] ?? 0);
+        $receivedCount = (int) ($statusCounts['received'] ?? 0);
+        $completedPickups = (int) ($statusCounts['completed'] ?? 0);
+        $declinedCount = (int) ($statusCounts['declined'] ?? 0);
+        $activePickups = $acceptedCount + $inTransitCount + $collectedCount;
+        $totalAssignments = (int) $statusCounts->sum();
+
+        $docsApproved = PartnerDocument::where('partner_profile_id', $partner->id)
+            ->where('verification_status', 'approved')->count();
+        $docsPending = PartnerDocument::where('partner_profile_id', $partner->id)
+            ->where('verification_status', 'pending')->count();
+        $docsRejected = PartnerDocument::where('partner_profile_id', $partner->id)
+            ->where('verification_status', 'rejected')->count();
+
         $stats = [
-            'pending_offers' => Assignment::where('partner_id', $partner->id)->where('status', 'offered')->count(),
-            'active_pickups' => Assignment::where('partner_id', $partner->id)
-                ->whereIn('status', ['accepted', 'in_transit', 'collected'])->count(),
-            'completed_pickups' => Assignment::where('partner_id', $partner->id)->where('status', 'completed')->count(),
+            'pending_offers' => $pendingOffers,
+            'active_pickups' => $activePickups,
+            'completed_pickups' => $completedPickups,
             'verification_status' => $partner->verification_status,
-            'documents_total' => PartnerDocument::where('partner_profile_id', $partner->id)->count(),
-            'documents_pending' => PartnerDocument::where('partner_profile_id', $partner->id)
-                ->where('verification_status', 'pending')->count(),
+            'documents_total' => $docsApproved + $docsPending + $docsRejected,
+            'documents_pending' => $docsPending,
+            'documents_approved' => $docsApproved,
+            'documents_rejected' => $docsRejected,
         ];
 
         $assignments = Assignment::with(['pickupRequest.user', 'pickupRequest.items.category'])
@@ -44,9 +68,88 @@ class SellerApiController extends BaseApiController
             ->take(8)
             ->get();
 
+        $allPartnerAssignments = Assignment::with(['pickupRequest.items', 'pickupRequest.events', 'pickupRequest.user'])
+            ->where('partner_id', $partner->id)
+            ->get();
+
+        $totalWeightKg = 0.0;
+        $totalItemsProcessed = 0;
+        foreach ($allPartnerAssignments as $item) {
+            $req = $item->pickupRequest;
+            if (! $req) {
+                continue;
+            }
+            $collectedEvent = $req->events->firstWhere('event_type', 'collected');
+            if ($collectedEvent && $collectedEvent->actual_weight_kg) {
+                $totalWeightKg += (float) $collectedEvent->actual_weight_kg;
+            } elseif ($item->status === 'completed') {
+                $totalWeightKg += (float) $req->items->sum('estimated_weight_kg');
+            }
+            if (in_array($item->status, ['collected', 'received', 'completed'], true)) {
+                $totalItemsProcessed += (int) $req->items->sum('quantity');
+            }
+        }
+
+        $monthlyTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthStart = now()->subMonths($i)->startOfMonth();
+            $monthEnd = (clone $monthStart)->endOfMonth();
+            $inMonth = $allPartnerAssignments->filter(function ($a) use ($monthStart, $monthEnd) {
+                return $a->created_at && $a->created_at->between($monthStart, $monthEnd);
+            });
+            $monthlyTrend[] = [
+                'label' => $monthStart->format('M'),
+                'full_label' => $monthStart->format('M Y'),
+                'assigned' => $inMonth->count(),
+                'completed' => $inMonth->where('status', 'completed')->count(),
+            ];
+        }
+
+        $recentCompleted = $allPartnerAssignments
+            ->where('status', 'completed')
+            ->sortByDesc('updated_at')
+            ->take(5)
+            ->map(function ($a) {
+                $req = $a->pickupRequest;
+                $collectedEvent = $req?->events?->firstWhere('event_type', 'collected');
+                $weight = $collectedEvent?->actual_weight_kg
+                    ?? ($req ? $req->items->sum('estimated_weight_kg') : 0);
+
+                return [
+                    'uuid' => $a->uuid,
+                    'reference_no' => $req?->reference_no ?? 'REQ-N/A',
+                    'customer_name' => $req?->user?->name ?? 'Customer',
+                    'city' => $req?->pickup_city ?? '—',
+                    'weight_kg' => round((float) $weight, 1),
+                    'items_count' => $req ? (int) $req->items->sum('quantity') : 0,
+                    'completed_at' => optional($a->updated_at)->toIso8601String(),
+                ];
+            })
+            ->values();
+
+        $completionRate = $totalAssignments > 0
+            ? (int) round(($completedPickups / $totalAssignments) * 100)
+            : 0;
+
         return $this->ok([
             'partner' => new PartnerProfileResource($partner),
             'stats' => $stats,
+            'reports' => [
+                'total_assignments' => $totalAssignments,
+                'completion_rate' => $completionRate,
+                'total_weight_kg' => round($totalWeightKg, 1),
+                'total_items_processed' => $totalItemsProcessed,
+                'status_breakdown' => [
+                    'offered' => $pendingOffers,
+                    'accepted' => $acceptedCount,
+                    'in_transit' => $inTransitCount,
+                    'collected' => $collectedCount + $receivedCount,
+                    'completed' => $completedPickups,
+                    'declined' => $declinedCount,
+                ],
+                'monthly_trend' => $monthlyTrend,
+                'recent_completed' => $recentCompleted,
+            ],
             'assignments' => AssignmentResource::collection($assignments),
         ]);
     }

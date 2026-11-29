@@ -17,13 +17,15 @@
         const items = request.items || [];
         const href = '/seller/requests/' + encodeURIComponent(assignment.uuid);
 
+        const ref = request.reference_no || 'REQ';
         return '<tr class="hover:bg-slate-50/80 transition-colors">' +
-            '<td class="font-bold"><a href="' + href + '" class="font-mono text-brand-800 hover:underline">' + ui.esc(request.reference_no || 'REQ') + '</a></td>' +
+            '<td class="font-bold"><a href="' + href + '" class="font-mono text-brand-800 hover:underline">' + ui.esc(ref) + '</a></td>' +
             '<td class="font-semibold text-slate-800">' + ui.esc(customer.name || 'Customer') + '</td>' +
             '<td class="text-slate-600 truncate max-w-[160px]">' + ui.esc(request.pickup_city || 'Not provided') + '</td>' +
             '<td class="font-bold text-right tabular-nums">' + items.length + '</td>' +
             '<td class="text-slate-500 whitespace-nowrap">' + ui.formatDate(assignment.updated_at) + '</td>' +
-            '<td class="text-right"><a href="' + href + '" class="btn-outline text-xs whitespace-nowrap">View log</a></td></tr>';
+            '<td class="text-right"><a href="' + href + '" title="View log ' + ui.esc(ref) + '" aria-label="View log for ' + ui.esc(ref) + '" class="inline-flex w-10 h-10 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 hover:bg-emerald-50/50 items-center justify-center transition-colors">' +
+                '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a></td></tr>';
     }
 
     function render(response) {

@@ -91,7 +91,7 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
                         Cover Photo
                     </label>
-                    <span class="text-xs text-slate-400">Current: <span class="font-mono text-slate-600">{{ $article->image_path }}</span></span>
+                    <span class="text-xs text-slate-500">Current: <span class="font-mono text-slate-600">{{ $article->image_path }}</span></span>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
                     @php
@@ -149,7 +149,7 @@
         </div>
 
         <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
-            <span class="text-[11px] text-slate-400">UUID: <code class="font-mono text-slate-600">{{ $article->uuid }}</code></span>
+            <span class="text-[11px] text-slate-500">UUID: <code class="font-mono text-slate-600">{{ $article->uuid }}</code></span>
             <div class="flex items-center space-x-3">
                 <a href="{{ route('admin.blog.index') }}" class="btn-outline text-xs px-4 py-2.5">Cancel</a>
                 <button type="submit" class="btn-primary text-xs font-bold px-6 py-2.5 shadow-md">

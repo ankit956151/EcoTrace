@@ -40,9 +40,11 @@
                         (data.status ? ui.badge(data.status) : '') +
                     '</div>' +
                 '</div>' +
-                '<div class="flex flex-col items-end gap-2 shrink-0">' +
-                        (data.url && /^\/(?!\/)/.test(data.url) ? '<a href="' + ui.esc(data.url) + '" class="btn-outline text-xs">Open</a>' : '') +
-                    (read ? '' : '<button type="button" class="text-[11px] font-semibold text-brand-700 hover:text-brand-800" data-read="' + ui.esc(notification.id) + '">Mark read</button>') +
+                '<div class="flex items-center gap-2 shrink-0">' +
+                    (read ? '' : '<button type="button" title="Mark as read" aria-label="Mark notification as read" class="w-9 h-9 rounded-full border border-emerald-200 bg-emerald-50 text-brand-700 hover:bg-brand-700 hover:text-white flex items-center justify-center transition-colors cursor-pointer" data-read="' + ui.esc(notification.id) + '">' +
+                        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></button>') +
+                    (data.url && /^\/(?!\/)/.test(data.url) ? '<a href="' + ui.esc(data.url) + '" title="Open notification" aria-label="Open notification" class="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 flex items-center justify-center transition-colors">' +
+                        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></a>' : '') +
                 '</div>' +
             '</article></li>';
     }

@@ -25,16 +25,46 @@ class CustomerApiController extends BaseApiController
     {
         $user = $request->user();
 
+        $statusCounts = PickupRequest::where('user_id', $user->id)
+            ->selectRaw('current_status, COUNT(*) as aggregate')
+            ->groupBy('current_status')
+            ->pluck('aggregate', 'current_status');
+
+        $countFor = static fn (array $statuses): int => collect($statuses)
+            ->sum(static fn (string $status): int => (int) ($statusCounts[$status] ?? 0));
+
+        $totalRequests = (int) $statusCounts->sum();
+        $pendingRequests = $countFor(['submitted', 'under_review']);
+        $scheduledRequests = $countFor(['assigned', 'scheduled', 'in_transit']);
+        $processingRequests = $countFor(['collected', 'received', 'processing']);
+        $completedRequests = $countFor(['completed']);
+        $cancelledRequests = $countFor(['cancelled', 'rejected']);
+        $activeRequests = max(0, $totalRequests - $completedRequests - $cancelledRequests);
+
+        $itemTotals = DB::table('pickup_request_items')
+            ->join('pickup_requests', 'pickup_requests.id', '=', 'pickup_request_items.pickup_request_id')
+            ->where('pickup_requests.user_id', $user->id)
+            ->whereNotIn('pickup_requests.current_status', ['cancelled', 'rejected'])
+            ->selectRaw('COALESCE(SUM(pickup_request_items.quantity), 0) as total_items, COALESCE(SUM(pickup_request_items.estimated_weight_kg), 0) as total_weight_kg')
+            ->first();
+
         $stats = [
-            'total_requests' => PickupRequest::where('user_id', $user->id)->count(),
-            'pending_requests' => PickupRequest::where('user_id', $user->id)
-                ->whereIn('current_status', ['submitted', 'under_review'])->count(),
-            'active_requests' => PickupRequest::where('user_id', $user->id)
-                ->whereNotIn('current_status', ['completed', 'cancelled', 'rejected'])->count(),
-            'scheduled_requests' => PickupRequest::where('user_id', $user->id)
-                ->whereIn('current_status', ['assigned', 'scheduled', 'in_transit'])->count(),
-            'completed_requests' => PickupRequest::where('user_id', $user->id)
-                ->where('current_status', 'completed')->count(),
+            'total_requests' => $totalRequests,
+            'pending_requests' => $pendingRequests,
+            'active_requests' => $activeRequests,
+            'scheduled_requests' => $scheduledRequests,
+            'processing_requests' => $processingRequests,
+            'completed_requests' => $completedRequests,
+            'cancelled_requests' => $cancelledRequests,
+            'total_items' => (int) ($itemTotals->total_items ?? 0),
+            'total_weight_kg' => round((float) ($itemTotals->total_weight_kg ?? 0), 1),
+            'flow_stages' => [
+                'submitted_review' => $pendingRequests,
+                'assigned_scheduled' => $countFor(['assigned', 'scheduled']),
+                'in_transit' => $countFor(['in_transit']),
+                'collected_processing' => $processingRequests,
+                'completed' => $completedRequests,
+            ],
         ];
 
         $recent = PickupRequest::with(['items.category', 'activeAssignment.partner'])

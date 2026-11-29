@@ -32,7 +32,7 @@
                         <div class="space-y-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-bold text-slate-900">{{ $cat->name }}</span>
-                                <span class="font-mono text-[10px] text-slate-400">({{ $cat->code }})</span>
+                                <span class="font-mono text-[10px] text-slate-500">({{ $cat->code }})</span>
                                 <span class="badge {{ $cat->hazardous_level === 'high' ? 'badge-danger' : ($cat->hazardous_level === 'medium' ? 'badge-warning' : 'badge-neutral') }} text-[9px]">
                                     {{ ucfirst($cat->hazardous_level ?? 'low') }} Hazard
                                 </span>
@@ -57,19 +57,19 @@
 
                 <div class="space-y-4 text-xs">
                     <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Partner Dispatch SLA</span>
+                        <span class="text-slate-500 uppercase font-bold text-[10px] block">Partner Dispatch SLA</span>
                         <span class="font-bold text-slate-900 text-sm">24 Hours from booking</span>
                         <p class="text-slate-500 text-[11px] mt-0.5">Maximum window for assigned fleet to accept dispatch</p>
                     </div>
 
                     <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Booking Horizon</span>
+                        <span class="text-slate-500 uppercase font-bold text-[10px] block">Booking Horizon</span>
                         <span class="font-bold text-slate-900 text-sm">14 Calendar Days</span>
                         <p class="text-slate-500 text-[11px] mt-0.5">Advance doorstep appointment reservation limit</p>
                     </div>
 
                     <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
-                        <span class="text-slate-400 uppercase font-bold text-[10px] block">Audit Record Retention</span>
+                        <span class="text-slate-500 uppercase font-bold text-[10px] block">Audit Record Retention</span>
                         <span class="font-bold text-slate-900 text-sm">7 Years (Statutory)</span>
                         <p class="text-slate-500 text-[11px] mt-0.5">Immutable chain-of-custody archive for CPCB audits</p>
                     </div>

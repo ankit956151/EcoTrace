@@ -112,7 +112,7 @@
                             </td>
                             <td class="py-3.5 px-4 align-middle">
                                 <p class="font-medium text-slate-800">{{ $lead->city ?: '—' }}</p>
-                                <p class="text-[11px] text-slate-400">{{ $lead->created_at->format('d M Y, H:i') }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $lead->created_at->format('d M Y, H:i') }}</p>
                             </td>
                             <td class="py-3.5 px-4 align-middle">
                                 <form method="POST" action="{{ route('admin.leads.status', $lead->uuid) }}">

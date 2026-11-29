@@ -109,13 +109,13 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-100">
-                    <span class="text-slate-400 block text-[11px] uppercase font-bold">Pickup Address:</span>
+                    <span class="text-slate-500 block text-[11px] uppercase font-bold">Pickup Address:</span>
                     <p class="text-slate-800 font-semibold mt-0.5">{{ $request->pickup_address }}</p>
                     <p class="text-slate-500">{{ $request->pickup_city }} - {{ $request->pickup_postal_code }}</p>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100">
-                    <span class="text-slate-400 block text-[11px] uppercase font-bold">Preferred Schedule Slot:</span>
+                    <span class="text-slate-500 block text-[11px] uppercase font-bold">Preferred Schedule Slot:</span>
                     <p class="text-slate-800 font-bold mt-0.5">
                         {{ $request->preferred_date ? \Carbon\Carbon::parse($request->preferred_date)->format('l, F j, Y') : 'Pending' }}
                     </p>
@@ -172,7 +172,7 @@
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span>Created: Initial request submission by customer</span>
                         </div>
-                        <span class="text-slate-400 text-[11px]">{{ $request->created_at->format('M d, H:i') }}</span>
+                        <span class="text-slate-500 text-[11px]">{{ $request->created_at->format('M d, H:i') }}</span>
                     </div>
                     @if($request->activeAssignment)
                         <div class="flex items-center justify-between text-slate-600 p-2.5 rounded-lg bg-slate-50">
@@ -180,7 +180,7 @@
                                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                                 <span>Assigned to partner {{ $request->activeAssignment->partner->company_name ?? '' }}</span>
                             </div>
-                            <span class="text-slate-400 text-[11px]">{{ $request->activeAssignment->created_at->format('M d, H:i') }}</span>
+                            <span class="text-slate-500 text-[11px]">{{ $request->activeAssignment->created_at->format('M d, H:i') }}</span>
                         </div>
                     @endif
                 </div>
