@@ -30,4 +30,6 @@ if [ "$USER_COUNT" = "0" ]; then
     /usr/bin/php /var/www/html/artisan db:seed --force --no-interaction
 fi
 
-chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database
+chmod 775 /var/www/html/database
+chmod 664 /var/www/html/database/database.sqlite* 2>/dev/null || true
