@@ -24,7 +24,7 @@
     <div class="container-custom relative pt-10 pb-14 sm:pt-14 sm:pb-18 lg:pt-20 lg:pb-22">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div class="lg:col-span-6 space-y-6">
-                <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+                <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
                     No circuit board reaches landfill <span class="text-emerald-700">unaccounted for.</span>
                 </h1>
 
@@ -63,7 +63,7 @@
                     >
                     <figure class="relative mt-4 lg:absolute lg:-bottom-6 lg:-left-6 lg:mt-0 w-full max-w-sm bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-xl overflow-hidden">
                         <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#06130D] text-emerald-100">
-                            <span class="text-[10px] font-bold uppercase tracking-[0.14em]">Facility Dossier</span>
+                            <span class="text-[10px] font-bold uppercase tracking-[0.08em]">Facility Dossier</span>
                             <span class="text-[10px] font-mono text-lime-300">ECOTRACE / 2026</span>
                         </div>
                         <div class="px-4 py-3.5 space-y-2.5 text-[11px] leading-tight">
@@ -97,8 +97,8 @@
 <section class="py-16 lg:py-22 bg-white border-t border-slate-200/80" aria-labelledby="challenge-heading">
     <div class="container-custom">
         <div class="max-w-2xl mb-10 sm:mb-12">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">The Challenge</p>
-            <h2 id="challenge-heading" class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">The Challenge</p>
+            <h2 id="challenge-heading" class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                 The Growing Electronic Waste Emergency
             </h2>
             <p class="mt-2 text-sm sm:text-base text-slate-600">
@@ -142,8 +142,8 @@
 <section class="py-16 lg:py-22 bg-[#F4F8F5] border-t border-emerald-100/80" aria-labelledby="approach-heading">
     <div class="container-custom">
         <div class="max-w-2xl mb-12">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Our Methodology</p>
-            <h2 id="approach-heading" class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Our Methodology</p>
+            <h2 id="approach-heading" class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                 The EcoTrace Approach to High-Integrity Recovery
             </h2>
             <p class="mt-2 text-sm sm:text-base text-slate-600">
@@ -174,8 +174,8 @@
     <div class="container-custom">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">Verified Track Record</p>
-                <h2 id="impact-heading" class="mt-1 text-2xl sm:text-4xl font-extrabold tracking-tight text-white font-heading">Measured Impact To Date</h2>
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-400">Verified Track Record</p>
+                <h2 id="impact-heading" class="mt-1 text-2xl sm:text-4xl font-semibold tracking-tight text-white font-heading">Measured Impact To Date</h2>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-semibold bg-amber-400/10 border border-amber-400/40 text-amber-300 self-start sm:self-auto">
                 Live platform aggregates
@@ -185,22 +185,22 @@
         <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6">
                 <dt class="sr-only">E-waste diverted</dt>
-                <dd class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none"><span id="stat-weight">0</span><span class="text-base sm:text-lg text-lime-400 font-bold"> kg</span></dd>
+                <dd class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none"><span id="stat-weight">0</span><span class="text-base sm:text-lg text-lime-400 font-bold"> kg</span></dd>
                 <dd class="mt-2 text-xs font-medium text-slate-400 leading-snug">E-waste diverted from landfill</dd>
             </div>
             <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6">
                 <dt class="sr-only">Units recovered</dt>
-                <dd class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none"><span id="stat-items">0</span></dd>
+                <dd class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none"><span id="stat-items">0</span></dd>
                 <dd class="mt-2 text-xs font-medium text-slate-400 leading-snug">Units categorised &amp; recovered</dd>
             </div>
             <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6">
                 <dt class="sr-only">Completed collections</dt>
-                <dd class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none"><span id="stat-pickups">0</span></dd>
+                <dd class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none"><span id="stat-pickups">0</span></dd>
                 <dd class="mt-2 text-xs font-medium text-slate-400 leading-snug">Completed doorstep collections</dd>
             </div>
             <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6">
                 <dt class="sr-only">Verified partners</dt>
-                <dd class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none"><span id="stat-partners">0</span></dd>
+                <dd class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none"><span id="stat-partners">0</span></dd>
                 <dd class="mt-2 text-xs font-medium text-slate-400 leading-snug">CPCB / SPCB authorised partners</dd>
             </div>
         </dl>
@@ -211,8 +211,8 @@
 <section class="py-16 lg:py-22 bg-white border-t border-slate-200/80" aria-labelledby="compare-heading">
     <div class="container-custom">
         <div class="max-w-2xl mb-10 sm:mb-12">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">What Sets Us Apart</p>
-            <h2 id="compare-heading" class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">What Sets Us Apart</p>
+            <h2 id="compare-heading" class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                 Informal Scrap Yard vs. EcoTrace Chain
             </h2>
             <p class="mt-2 text-sm sm:text-base text-slate-600">
@@ -264,7 +264,7 @@
                 ['Proof of recycling', 'A handshake — maybe a paper receipt, if you ask twice', 'Printable certificate linked to your request, forever'],
             ] as [$dimension, $informal, $ecotrace])
                 <div class="rounded-2xl border border-slate-200/90 bg-[#F8FAF9] overflow-hidden">
-                    <p class="px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 border-b border-slate-200/80">{{ $dimension }}</p>
+                    <p class="px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 border-b border-slate-200/80">{{ $dimension }}</p>
                     <div class="grid grid-cols-1 divide-y divide-slate-200/80">
                         <div class="px-4 py-3 flex items-start gap-2">
                             <svg class="w-4 h-4 mt-0.5 text-rose-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -285,29 +285,29 @@
 <section class="py-16 lg:py-22 bg-[#F8FAF9] border-t border-slate-200/80" aria-labelledby="mission-heading">
     <div class="container-custom">
         <div class="max-w-2xl mb-10 sm:mb-12">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">What Drives Us</p>
-            <h2 id="mission-heading" class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">What Drives Us</p>
+            <h2 id="mission-heading" class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                 Mission &amp; Vision
             </h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-white p-7 sm:p-9 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden">
-                <span class="absolute -top-2 right-4 text-7xl sm:text-8xl font-extrabold font-heading text-emerald-50 select-none" aria-hidden="true">01</span>
+                <span class="absolute -top-2 right-4 text-7xl sm:text-8xl font-semibold font-heading text-emerald-50 select-none" aria-hidden="true">01</span>
                 <div class="relative w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
                     <x-icon name="target" class="w-6 h-6" />
                 </div>
-                <h3 class="relative mt-5 text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">Our Mission</h3>
+                <h3 class="relative mt-5 text-xl sm:text-2xl font-semibold text-slate-900 font-heading">Our Mission</h3>
                 <p class="relative mt-2.5 text-sm text-slate-600 leading-relaxed">
                     To engineer transparent, accessible, certified e-waste logistics across every urban and industrial region — with full adherence to CPCB directives, secure data sanitization, and maximum circular resource recovery.
                 </p>
             </div>
             <div class="bg-white p-7 sm:p-9 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden">
-                <span class="absolute -top-2 right-4 text-7xl sm:text-8xl font-extrabold font-heading text-emerald-50 select-none" aria-hidden="true">02</span>
+                <span class="absolute -top-2 right-4 text-7xl sm:text-8xl font-semibold font-heading text-emerald-50 select-none" aria-hidden="true">02</span>
                 <div class="relative w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
                     <x-icon name="globe" class="w-6 h-6" />
                 </div>
-                <h3 class="relative mt-5 text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">Our Vision</h3>
+                <h3 class="relative mt-5 text-xl sm:text-2xl font-semibold text-slate-900 font-heading">Our Vision</h3>
                 <p class="relative mt-2.5 text-sm text-slate-600 leading-relaxed">
                     A circular technology economy where zero circuit boards reach municipal landfills, every corporate asset is auditable via immutable custody records, and consumers actively drive climate preservation.
                 </p>

@@ -60,7 +60,7 @@
                 <!-- Partner banner -->
                 <div class="relative overflow-hidden rounded-2xl bg-[#06130D] border border-emerald-900/70 p-6 sm:p-8 space-y-4 shadow-lg">
                     <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full border border-emerald-800/50" aria-hidden="true"></div>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-lime-400">Authorized Recyclers</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-lime-400">Authorized Recyclers</p>
                     <h3 class="text-lg font-semibold text-white leading-snug font-heading tracking-tight">Become an EcoTrace Regional Collection Partner</h3>
                     <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                         Join the government-approved logistics network — verified collection orders, automated dispatching, and digital chain-of-custody tooling.
@@ -131,7 +131,7 @@
     <div class="container-custom">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center bg-[#F8FAF9] rounded-3xl border border-slate-200/90 p-6 sm:p-9">
             <div class="md:col-span-6 space-y-3">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Headquarters &amp; Hub</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Headquarters &amp; Hub</p>
                 <h2 class="text-xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-heading">Visit Our BKC Technology &amp; Logistics Corridor</h2>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     Administrative dispatching, driver training facilities, and accredited calibration scales for large commercial equipment drop-offs.
@@ -157,8 +157,8 @@
 <section id="contact-faqs" class="hidden py-14 sm:py-18 bg-[#F8FAF9] border-t border-slate-200/80">
     <div class="container-custom max-w-3xl">
         <div class="mb-8">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Good to Know</p>
-            <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-heading">Contact &amp; Scheduling FAQs</h2>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Good to Know</p>
+            <h2 class="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-heading">Contact &amp; Scheduling FAQs</h2>
         </div>
         <div id="contact-faq-list" class="divide-y divide-slate-200 border-y border-slate-200"></div>
     </div>

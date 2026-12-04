@@ -26,7 +26,7 @@
         <div class="container-custom relative py-12 sm:py-16 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-6">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
                         How the EcoTrace System Operates
                     </h1>
                     <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
@@ -45,7 +45,7 @@
 
                 <!-- Right: 4-Actor Chain of Custody Card -->
                 <div class="lg:col-span-5 bg-[#06130D] text-white rounded-3xl border border-emerald-900/70 p-6 sm:p-7 shadow-xl space-y-4">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-lime-400">Accountable Custody Chain</p>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-lime-400">Accountable Custody Chain</p>
                     <ol class="space-y-3">
                         @foreach([
                             ['01', 'Customer', 'Submits device list & pickup window'],
@@ -73,8 +73,8 @@
     <section class="py-14 lg:py-20 bg-[#F8FAF9]">
         <div class="container-custom max-w-4xl">
             <div class="mb-10 text-center max-w-2xl mx-auto space-y-2">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Step-by-Step Lifecycle</p>
-                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Step-by-Step Lifecycle</p>
+                <h2 class="text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                     End-to-End Traceable Chain of Custody
                 </h2>
             </div>
@@ -89,8 +89,8 @@
     <section class="py-14 lg:py-20 bg-white border-t border-slate-200/80">
         <div class="container-custom">
             <div class="max-w-2xl mb-10 sm:mb-12">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Why It Matters</p>
-                <h2 class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Why It Matters</p>
+                <h2 class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                     Key Benefits for Generators &amp; Enterprises
                 </h2>
             </div>
@@ -120,8 +120,8 @@
     <section id="how-it-works-faqs" class="hidden py-14 lg:py-18 bg-[#F8FAF9] border-t border-slate-200/80">
         <div class="container-custom max-w-3xl">
             <div class="mb-8">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Good to Know</p>
-                <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-heading">Workflow FAQs</h2>
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Good to Know</p>
+                <h2 class="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-heading">Workflow FAQs</h2>
             </div>
             <div id="how-it-works-faq-list" class="space-y-3"></div>
         </div>

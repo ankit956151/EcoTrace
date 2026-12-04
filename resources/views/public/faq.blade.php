@@ -72,7 +72,7 @@
         <div id="faq-groups" class="space-y-8">
             @foreach($faqGroups as $groupIndex => $group)
                 <div class="faq-group space-y-3">
-                    <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 px-1">{{ $group['category'] }}</h2>
+                    <h2 class="text-xs font-bold uppercase tracking-[0.08em] text-emerald-700 px-1">{{ $group['category'] }}</h2>
                     <div class="space-y-3">
                         @foreach($group['items'] as $itemIndex => $item)
                             @php $uid = "faq-{$groupIndex}-{$itemIndex}"; @endphp
@@ -101,7 +101,7 @@
 
         <div class="bg-[#06130D] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-                <h3 class="text-base sm:text-lg font-extrabold text-white font-heading">Still have questions?</h3>
+                <h3 class="text-base sm:text-lg font-semibold text-white font-heading">Still have questions?</h3>
                 <p class="text-xs sm:text-sm text-slate-300">Our support team is available Monday through Saturday, 09:00 AM – 06:30 PM.</p>
             </div>
             <a href="{{ route('contact') }}" class="btn-accent btn-sm rounded-full text-slate-950 font-bold shrink-0">Contact Support</a>

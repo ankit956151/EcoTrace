@@ -23,7 +23,7 @@
         <div class="container-custom relative py-12 sm:py-16 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div class="lg:col-span-7 space-y-6">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
                         Specialized E-Waste Lifecycle Services
                     </h1>
                     <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
@@ -49,7 +49,7 @@
                         ['Form-6 Ready', 'Audit-ready statutory manifests & certificates'],
                     ] as [$metric, $label])
                         <div class="bg-white/90 backdrop-blur-sm rounded-2xl border border-emerald-100 p-4 sm:p-5 shadow-xs space-y-1">
-                            <p class="text-lg sm:text-xl font-extrabold text-emerald-800 font-heading">{{ $metric }}</p>
+                            <p class="text-lg sm:text-xl font-semibold text-emerald-800 font-heading">{{ $metric }}</p>
                             <p class="text-xs text-slate-600 leading-snug">{{ $label }}</p>
                         </div>
                     @endforeach
@@ -65,8 +65,8 @@
         <div class="container-custom">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-10">
                 <div class="max-w-xl">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Core Offerings</p>
-                    <h2 class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Core Offerings</p>
+                    <h2 class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                         Comprehensive Technology Disposition
                     </h2>
                 </div>
@@ -83,8 +83,8 @@
     <section id="services-matrix" class="py-14 lg:py-20 bg-white border-t border-slate-200/80">
         <div class="container-custom">
             <div class="max-w-2xl mb-10 sm:mb-12">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Tailored Plans</p>
-                <h2 class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Tailored Plans</p>
+                <h2 class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                     Residential vs Enterprise Service Matrix
                 </h2>
                 <p class="mt-2 text-sm sm:text-base text-slate-600">
@@ -98,9 +98,9 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between gap-3">
                             <span class="badge badge-success text-[10px]">Households &amp; Residents</span>
-                            <span class="text-xs font-extrabold text-emerald-700">100% Free Pickup</span>
+                            <span class="text-xs font-semibold text-emerald-700">100% Free Pickup</span>
                         </div>
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">Residential E-Waste Collection</h3>
+                        <h3 class="text-xl sm:text-2xl font-semibold text-slate-900 font-heading">Residential E-Waste Collection</h3>
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                             Doorstep collection for old phones, laptops, cables, monitors, and home electronics with zero fees.
                         </p>
@@ -128,9 +128,9 @@
                     <div class="space-y-4">
                         <div class="flex items-center justify-between gap-3">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-950 border border-emerald-800 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Commercial &amp; IT Parks</span>
-                            <span class="bg-lime-400 text-slate-950 text-[10px] font-bold uppercase tracking-[0.14em] px-3 py-1 rounded-full">Enterprise SLA</span>
+                            <span class="bg-lime-400 text-slate-950 text-[10px] font-bold uppercase tracking-[0.08em] px-3 py-1 rounded-full">Enterprise SLA</span>
                         </div>
-                        <h3 class="text-xl sm:text-2xl font-extrabold text-white font-heading">Corporate ITAD &amp; EPR Compliance</h3>
+                        <h3 class="text-xl sm:text-2xl font-semibold text-white font-heading">Corporate ITAD &amp; EPR Compliance</h3>
                         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
                             Bulk decommissioning for server arrays, laptop fleets, and network racks — with statutory Form-6 manifests.
                         </p>
@@ -162,8 +162,8 @@
     <section id="services-faqs" class="hidden py-14 lg:py-18 bg-[#F8FAF9] border-t border-slate-200/80">
         <div class="container-custom max-w-3xl">
             <div class="mb-8">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Good to Know</p>
-                <h2 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-heading">Service Questions Answered</h2>
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Good to Know</p>
+                <h2 class="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-heading">Service Questions Answered</h2>
             </div>
             <div id="services-faq-list" class="space-y-3"></div>
         </div>

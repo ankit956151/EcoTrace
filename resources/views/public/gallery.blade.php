@@ -25,7 +25,7 @@
     <div class="container-custom relative pt-10 pb-14 sm:pt-14 sm:pb-18 lg:pt-20 lg:pb-22">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div class="lg:col-span-6 space-y-6">
-                <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+                <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
                     E-waste disposal, <span class="text-emerald-700">photographed end to end.</span>
                 </h1>
 
@@ -66,29 +66,29 @@
     <div class="container-custom py-8 sm:py-10">
         <div class="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
             <div class="lg:w-64 flex-shrink-0">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-lime-400">Field Ledger</p>
+                <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-lime-400">Field Ledger</p>
                 <p class="mt-1 text-sm font-semibold text-white">Counted from this archive</p>
                 <p id="gallery-sample-note" class="hidden mt-1.5 text-[10px] text-emerald-300/80 leading-snug">Includes illustrative sample plates.</p>
             </div>
             <dl class="grid grid-cols-2 md:grid-cols-4 flex-1 divide-x divide-emerald-900/70 border border-emerald-900/70 rounded-2xl overflow-hidden bg-emerald-950/30">
                 <div class="px-4 sm:px-6 py-4 sm:py-5">
                     <dt class="sr-only">Plates in archive</dt>
-                    <dd id="ledger-total" class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none">—</dd>
+                    <dd id="ledger-total" class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none">—</dd>
                     <dd class="mt-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-300/90 leading-snug">Plates in this archive</dd>
                 </div>
                 <div class="px-4 sm:px-6 py-4 sm:py-5">
                     <dt class="sr-only">Categories covered</dt>
-                    <dd id="ledger-categories" class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none">—</dd>
+                    <dd id="ledger-categories" class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none">—</dd>
                     <dd class="mt-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-300/90 leading-snug">Streams covered</dd>
                 </div>
                 <div class="px-4 sm:px-6 py-4 sm:py-5">
                     <dt class="sr-only">Completed pickups</dt>
-                    <dd id="ledger-pickups" class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none">—</dd>
+                    <dd id="ledger-pickups" class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none">—</dd>
                     <dd class="mt-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-300/90 leading-snug">Completed doorstep collections</dd>
                 </div>
                 <div class="px-4 sm:px-6 py-4 sm:py-5">
                     <dt class="sr-only">Verified partners</dt>
-                    <dd id="ledger-partners" class="text-2xl sm:text-3xl font-extrabold text-white font-heading tabular-nums leading-none">—</dd>
+                    <dd id="ledger-partners" class="text-2xl sm:text-3xl font-semibold text-white font-heading tabular-nums leading-none">—</dd>
                     <dd class="mt-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-300/90 leading-snug">CPCB / SPCB authorised partners</dd>
                 </div>
             </dl>
@@ -100,8 +100,8 @@
     <div class="container-custom">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 sm:mb-10">
             <div class="max-w-xl">
-                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">Plate Archive</p>
-                <h2 id="plates-heading" class="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-700">Plate Archive</p>
+                <h2 id="plates-heading" class="mt-1.5 text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900 font-heading">
                     Every plate, numbered.
                 </h2>
                 <p class="mt-2 text-sm sm:text-base text-slate-600">Tap any plate for the full dossier — category, field notes and record date.</p>
@@ -141,7 +141,7 @@
         <figcaption class="w-full mt-3 sm:mt-4 border-t border-white/15 pt-3 flex flex-wrap items-end justify-between gap-3">
             <div class="min-w-0 max-w-xl">
                 <div class="flex items-center gap-3">
-                    <span id="lightbox-category" class="inline-flex items-center px-2 py-0.5 rounded bg-lime-300 text-slate-950 text-[9px] font-bold uppercase tracking-[0.18em]"></span>
+                    <span id="lightbox-category" class="inline-flex items-center px-2 py-0.5 rounded bg-lime-300 text-slate-950 text-[9px] font-bold uppercase tracking-[0.08em]"></span>
                     <span id="lightbox-date" class="text-[10px] font-mono text-slate-400 uppercase tracking-[0.2em]"></span>
                 </div>
                 <h2 id="lightbox-title" class="mt-1.5 text-sm sm:text-base font-bold text-white font-heading leading-snug"></h2>

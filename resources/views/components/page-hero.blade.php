@@ -12,7 +12,7 @@
 
     <div class="container-custom relative py-12 sm:py-16 lg:py-20">
         <div class="max-w-3xl">
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+            <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 font-heading leading-[1.1] text-balance">
                 {{ $title }}
             </h1>
             @if($subtitle)

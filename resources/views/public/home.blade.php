@@ -28,7 +28,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <!-- Left Hero Content -->
                 <div class="lg:col-span-6 space-y-6">
-                    <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
+                    <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance">
                         Responsible E-Waste Disposal, <span class="text-emerald-700">Verified End to End.</span>
                     </h1>
 
@@ -106,32 +106,32 @@
         <div class="container-custom">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
                 <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6 space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Recovered Mass</p>
-                    <p class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-heading tracking-tight tabular-nums">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-400">Recovered Mass</p>
+                    <p class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white font-heading tracking-tight tabular-nums">
                         <span id="home-stat-weight">{{ number_format($statistics['total_weight_kg'] ?? 480.7, 1) }}</span> <span class="text-lime-400 text-lg font-bold">kg</span>
                     </p>
                     <p class="text-xs text-slate-400">Total E-Waste Collected</p>
                 </div>
 
                 <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6 space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Circular Units</p>
-                    <p class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-heading tracking-tight tabular-nums">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-400">Circular Units</p>
+                    <p class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white font-heading tracking-tight tabular-nums">
                         <span id="home-stat-items">{{ number_format($statistics['total_items_processed'] ?? 80) }}</span><span class="text-lime-400">+</span>
                     </p>
                     <p class="text-xs text-slate-400">Items Recycled &amp; Recovered</p>
                 </div>
 
                 <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6 space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Logistics Fleet</p>
-                    <p class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-heading tracking-tight tabular-nums">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-400">Logistics Fleet</p>
+                    <p class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white font-heading tracking-tight tabular-nums">
                         <span id="home-stat-partners">{{ number_format($statistics['verified_partners'] ?? 2) }}</span>
                     </p>
                     <p class="text-xs text-slate-400">Verified Collection Partners</p>
                 </div>
 
                 <div class="rounded-2xl bg-emerald-950/50 border border-emerald-900/70 p-5 sm:p-6 space-y-1.5">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Carbon Offset</p>
-                    <p class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-heading tracking-tight tabular-nums">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-400">Carbon Offset</p>
+                    <p class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-white font-heading tracking-tight tabular-nums">
                         <span id="home-stat-co2">{{ number_format($statistics['co2_reduced_kg'] ?? 692.2, 1) }}</span> <span class="text-lime-400 text-lg font-bold">kg</span>
                     </p>
                     <p class="text-xs text-slate-400">Estimated CO₂ Reduced</p>
@@ -147,8 +147,8 @@
         <div class="container-custom">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 lg:mb-12">
                 <div class="max-w-2xl space-y-2">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Accepted Electronics</span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Accepted Electronics</span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                         What are you disposing of?
                     </h2>
                     <p class="text-sm sm:text-base text-slate-600">
@@ -213,8 +213,8 @@
         <div class="container-custom">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 lg:mb-12">
                 <div class="max-w-2xl space-y-2">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Our Services</span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Our Services</span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                         Comprehensive E-Waste Lifecycle Services
                     </h2>
                     <p class="text-sm sm:text-base text-slate-600">
@@ -269,8 +269,8 @@
     <section id="how-it-works" class="py-16 lg:py-22 bg-[#F4F8F5] border-t border-emerald-100/80">
         <div class="container-custom">
             <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14 space-y-2">
-                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Chain of Custody</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Chain of Custody</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                     How the EcoTrace System Operates
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600">
@@ -331,8 +331,8 @@
 
                 <div class="lg:col-span-6 space-y-6">
                     <div class="space-y-2">
-                        <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Why Choose EcoTrace</span>
-                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                        <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Why Choose EcoTrace</span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                             Engineered for a Cleaner, Safer Planet
                         </h2>
                         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -370,8 +370,8 @@
         <div class="container-custom">
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10 sm:mb-12">
                 <div class="max-w-xl space-y-2">
-                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Environmental Journal</span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                    <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Environmental Journal</span>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                         Latest Insights &amp; Compliance Guides
                     </h2>
                 </div>
@@ -431,8 +431,8 @@
     <section class="py-16 lg:py-22 bg-white border-t border-slate-200/80">
         <div class="container-custom">
             <div class="text-center max-w-2xl mx-auto mb-12 space-y-2">
-                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Community Proof</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">Community Proof</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                     Trusted by Households &amp; IT Leaders
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600">
@@ -480,8 +480,8 @@
     <section id="faq" class="py-16 lg:py-22 bg-[#F4F8F5] border-t border-emerald-100/80">
         <div class="container-custom max-w-3xl">
             <div class="text-center space-y-2 mb-10">
-                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">FAQ</span>
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-700">FAQ</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 font-heading tracking-tight">
                     Frequently Asked Questions
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600">

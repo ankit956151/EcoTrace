@@ -26,7 +26,7 @@
             <div class="absolute -left-24 -bottom-24 w-72 h-72 rounded-full border border-emerald-800/40 pointer-events-none" aria-hidden="true"></div>
 
             <div class="relative max-w-2xl mx-auto space-y-5">
-                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-heading leading-[1.1] text-balance">
+                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-semibold text-white tracking-tight font-heading leading-[1.12] text-balance">
                     {{ $title }}
                 </h2>
                 @if($subtitle)

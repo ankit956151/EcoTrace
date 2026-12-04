@@ -16,7 +16,7 @@
     <div class="absolute -top-24 right-0 w-96 h-96 rounded-full bg-emerald-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
 
     <div class="container-custom relative py-12 sm:py-16 lg:py-20">
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance max-w-3xl">
+        <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight text-slate-900 font-heading leading-[1.08] text-balance max-w-3xl">
             E-Waste Knowledge &amp; Environmental News
         </h1>
         <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
