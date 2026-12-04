@@ -19,7 +19,7 @@ class StorePickupRequestRequest extends FormRequest
         return [
             'pickup_address' => ['required', 'string', 'max:255'],
             'pickup_city' => ['required', 'string', 'max:100'],
-            'pickup_postal_code' => ['required', 'string', 'max:20'],
+            'pickup_postal_code' => ['required', 'string', 'regex:/^[1-9][0-9]{5}$/'],
             'preferred_date' => ['required', 'date', 'after_or_equal:today'],
             'preferred_time_slot' => ['required', 'string', 'max:50'],
             'special_instructions' => ['nullable', 'string', 'max:500'],

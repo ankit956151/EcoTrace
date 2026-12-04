@@ -554,7 +554,7 @@ class AdminDashboardController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'phone' => ['nullable', 'string', 'max:25'],
+            'phone' => ['nullable', 'string', 'regex:/^(?:\+91[\s\-]?)?[0-9]{5}[\s\-]?[0-9]{5}$/'],
         ]);
 
         $user->update($validated);

@@ -7,8 +7,8 @@
 <div class="space-y-5" data-page="customer-requests">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">Order history</p>
-            <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-slate-900">My Collection Requests</h1>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700">Order history</p>
+            <h1 class="mt-1 text-xl sm:text-2xl font-semibold tracking-tight font-heading text-slate-900">My Collection Requests</h1>
             <p class="mt-1 text-sm text-slate-500">Track every pickup from allocation to certified disposal.</p>
         </div>
         <a href="{{ route('customer.requests.create') }}" class="btn-primary shrink-0 self-start sm:self-auto">New Request</a>
@@ -27,13 +27,13 @@
         </div>
     </div>
 
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden" aria-labelledby="requests-list-heading">
-        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+    <section class="bg-white rounded-lg border border-slate-200 overflow-hidden" aria-labelledby="requests-list-heading">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">Order History</p>
-                <h2 id="requests-list-heading" class="mt-0.5 text-base font-bold text-slate-900 tracking-tight">Pickup Orders</h2>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-700">Order History</p>
+                <h2 id="requests-list-heading" class="mt-0.5 text-sm font-semibold text-slate-900">Pickup Orders</h2>
             </div>
-            <span id="request-total" class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 tabular-nums shrink-0">— total</span>
+            <span id="request-total" class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-medium text-slate-700 tabular-nums shrink-0">— total</span>
         </div>
         <div id="request-results"></div>
         <div id="request-pagination"></div>

@@ -20,7 +20,7 @@
             <!-- Left: channels + partner banner -->
             <div class="lg:col-span-5 space-y-6">
                 <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-xs space-y-6">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 font-heading">Direct Contact Channels</h2>
+                    <h2 class="text-lg sm:text-xl font-semibold text-slate-900 font-heading tracking-tight">Direct Contact Channels</h2>
 
                     <ul class="space-y-5 text-xs sm:text-sm">
                         <li class="flex items-start gap-3.5">
@@ -61,7 +61,7 @@
                 <div class="relative overflow-hidden rounded-2xl bg-[#06130D] border border-emerald-900/70 p-6 sm:p-8 space-y-4 shadow-lg">
                     <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full border border-emerald-800/50" aria-hidden="true"></div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-lime-400">Authorized Recyclers</p>
-                    <h3 class="text-lg font-extrabold text-white leading-snug font-heading">Become an EcoTrace Regional Collection Partner</h3>
+                    <h3 class="text-lg font-semibold text-white leading-snug font-heading tracking-tight">Become an EcoTrace Regional Collection Partner</h3>
                     <p class="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
                         Join the government-approved logistics network — verified collection orders, automated dispatching, and digital chain-of-custody tooling.
                     </p>
@@ -75,7 +75,7 @@
             <div class="lg:col-span-7">
                 <div class="bg-white p-6 sm:p-9 rounded-2xl border border-slate-200/90 shadow-xs">
                     <div class="mb-6">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">Send an Inquiry</h2>
+                        <h2 class="text-xl sm:text-2xl font-semibold text-slate-900 font-heading tracking-tight">Send an Inquiry</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1">Tell us your device types, approximate quantities, and city — our logistics team will respond promptly.</p>
                     </div>
 
@@ -84,17 +84,20 @@
                             <div data-field>
                                 <label for="name" class="form-label">Full Name <span class="text-rose-600">*</span></label>
                                 <input type="text" id="name" name="name" required placeholder="Ankit Sharma" autocomplete="name" class="form-input">
+                                <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                             </div>
                             <div data-field>
                                 <label for="email" class="form-label">Email Address <span class="text-rose-600">*</span></label>
                                 <input type="email" id="email" name="email" required placeholder="ankit@example.com" autocomplete="email" class="form-input">
+                                <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div data-field>
                                 <label for="phone" class="form-label">Phone Number</label>
-                                <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" class="form-input">
+                                <input type="tel" id="phone" name="phone" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="9876543210" autocomplete="tel" inputmode="numeric" class="form-input">
+                                <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                             </div>
                             <div data-field>
                                 <label for="subject" class="form-label">Inquiry Type <span class="text-rose-600">*</span></label>
@@ -105,15 +108,17 @@
                                     <option value="data_sanitization">NIST Data Destruction</option>
                                     <option value="other">General Inquiries</option>
                                 </select>
+                                <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                             </div>
                         </div>
 
                         <div data-field>
                             <label for="message" class="form-label">Your Message / Requirements <span class="text-rose-600">*</span></label>
                             <textarea id="message" name="message" rows="5" required placeholder="Device types, approximate quantities, and your city location…" class="form-input min-h-[120px]"></textarea>
+                            <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                         </div>
 
-                        <button type="submit" class="btn-primary rounded-full px-7 w-full sm:w-auto">Send Message</button>
+                        <button type="submit" class="btn-primary rounded-md px-7 w-full sm:w-auto">Send Message</button>
                     </form>
                 </div>
             </div>
@@ -127,7 +132,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center bg-[#F8FAF9] rounded-3xl border border-slate-200/90 p-6 sm:p-9">
             <div class="md:col-span-6 space-y-3">
                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-700">Headquarters &amp; Hub</p>
-                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-heading">Visit Our BKC Technology &amp; Logistics Corridor</h2>
+                <h2 class="text-xl sm:text-3xl font-semibold tracking-tight text-slate-900 font-heading">Visit Our BKC Technology &amp; Logistics Corridor</h2>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     Administrative dispatching, driver training facilities, and accredited calibration scales for large commercial equipment drop-offs.
                 </p>

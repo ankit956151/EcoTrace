@@ -7,8 +7,8 @@
 <div class="space-y-5" data-page="customer-request-create">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="min-w-0">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">New pickup</p>
-            <h1 class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight font-heading text-slate-900">New E-Waste Collection Request</h1>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-700">New pickup</p>
+            <h1 class="mt-1 text-xl sm:text-2xl font-semibold tracking-tight font-heading text-slate-900">New E-Waste Collection Request</h1>
             <p class="mt-1 text-sm text-slate-500">Complete the 4-step wizard to arrange doorstep pickup and certified recycling.</p>
         </div>
         <a href="{{ route('customer.requests.index') }}" class="btn-outline text-xs shrink-0 self-start sm:self-auto">My requests</a>
@@ -98,22 +98,26 @@
             </div>
             <div class="space-y-4">
                 <div data-field>
-                    <label for="pickup_address" class="form-label">Complete street address</label>
-                    <input id="pickup_address" name="pickup_address" required placeholder="Apartment/Office number, building name, street" class="form-input">
+                    <label for="pickup_address" class="form-label">Complete street address <span class="text-rose-600">*</span></label>
+                    <input id="pickup_address" name="pickup_address" required minlength="5" placeholder="Apartment/Office number, building name, street" class="form-input">
+                    <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div data-field>
-                        <label for="pickup_city" class="form-label">City</label>
-                        <input id="pickup_city" name="pickup_city" required placeholder="e.g. Mumbai" class="form-input">
+                        <label for="pickup_city" class="form-label">City <span class="text-rose-600">*</span></label>
+                        <input id="pickup_city" name="pickup_city" required minlength="2" placeholder="e.g. Mumbai" class="form-input">
+                        <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                     </div>
                     <div data-field>
-                        <label for="pickup_postal_code" class="form-label">Postal / PIN code</label>
-                        <input id="pickup_postal_code" name="pickup_postal_code" required placeholder="e.g. 400001" class="form-input">
+                        <label for="pickup_postal_code" class="form-label">Postal / PIN code <span class="text-rose-600">*</span></label>
+                        <input id="pickup_postal_code" name="pickup_postal_code" required minlength="6" maxlength="6" pattern="[1-9][0-9]{5}" inputmode="numeric" placeholder="e.g. 400001" class="form-input">
+                        <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                     </div>
                 </div>
                 <div data-field>
                     <label for="special_instructions" class="form-label">Special instructions / gate security code (optional)</label>
                     <textarea id="special_instructions" name="special_instructions" rows="2" placeholder="e.g. Bring a hand-cart; call upon reaching gate 2." class="form-input"></textarea>
+                    <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                 </div>
             </div>
             <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
@@ -129,16 +133,18 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div data-field>
-                    <label for="preferred_date" class="form-label">Preferred pickup date</label>
+                    <label for="preferred_date" class="form-label">Preferred pickup date <span class="text-rose-600">*</span></label>
                     <input id="preferred_date" name="preferred_date" type="date" required class="form-input">
+                    <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                 </div>
                 <div data-field>
-                    <label for="preferred_time_slot" class="form-label">Preferred time slot</label>
+                    <label for="preferred_time_slot" class="form-label">Preferred time slot <span class="text-rose-600">*</span></label>
                     <select id="preferred_time_slot" name="preferred_time_slot" required class="form-select">
                         <option value="09:00 - 12:00">Morning (09:00 AM - 12:00 PM)</option>
                         <option value="12:00 - 15:00">Afternoon (12:00 PM - 03:00 PM)</option>
                         <option value="15:00 - 18:00">Evening (03:00 PM - 06:00 PM)</option>
                     </select>
+                    <p class="field-error hidden text-[11px] text-rose-600 mt-1" role="alert"></p>
                 </div>
             </div>
             <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-brand-900">

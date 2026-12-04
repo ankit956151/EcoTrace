@@ -215,4 +215,89 @@ class AuthenticationAndSessionSecurityTest extends TestCase
         // Restore original password for other tests
         $customer->update(['password' => Hash::make('password')]);
     }
+
+    public function test_registration_validates_phone_pincode_and_partner_fields(): void
+    {
+        // Rejects short/non-digit phone (<10 digits), invalid PIN (not 6 digits), and invalid partner fields
+        $response = $this->post('/register', [
+            'name' => 'Partner Test',
+            'email' => 'partner-validation@example.com',
+            'role' => 'seller',
+            'phone' => '987654321',
+            'address' => '123 Industrial Area',
+            'city' => 'Mumbai',
+            'postal_code' => '040001',
+            'company_name' => 'A',
+            'registration_number' => '1',
+            'terms' => '1',
+            'password' => 'StrongPass1!',
+            'password_confirmation' => 'StrongPass1!',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'phone',
+            'postal_code',
+            'company_name',
+            'registration_number',
+        ]);
+
+        // Rejects honeypot bot submission
+        $botResponse = $this->post('/register', [
+            'website' => 'https://spam.example.com',
+            'name' => 'Bot User',
+            'email' => 'bot@example.com',
+            'role' => 'customer',
+            'phone' => '+91 98765 43210',
+            'address' => '123 Main Street',
+            'city' => 'Mumbai',
+            'postal_code' => '400001',
+            'terms' => '1',
+            'password' => 'StrongPass1!',
+            'password_confirmation' => 'StrongPass1!',
+        ]);
+
+        $botResponse->assertSessionHasErrors(['email']);
+
+        // Accepts valid customer registration
+        $customerOk = $this->post('/register', [
+            'name' => 'Valid Customer',
+            'email' => 'valid-customer@example.com',
+            'role' => 'customer',
+            'phone' => '+91 98765 43210',
+            'address' => '42 MG Road, Camp',
+            'city' => 'Pune',
+            'postal_code' => '411001',
+            'terms' => '1',
+            'password' => 'StrongPass1!',
+            'password_confirmation' => 'StrongPass1!',
+        ]);
+
+        $customerOk->assertRedirect('/customer/dashboard');
+        $this->assertAuthenticated();
+        $this->post('/logout');
+
+        // Accepts valid partner registration and creates pending PartnerProfile
+        $partnerOk = $this->post('/register', [
+            'name' => 'Valid Partner',
+            'email' => 'valid-partner@example.com',
+            'role' => 'seller',
+            'phone' => '9876543210',
+            'address' => 'Plot 14, MIDC Bhosari',
+            'city' => 'Pune',
+            'postal_code' => '411026',
+            'company_name' => 'GreenLogix Recyclers',
+            'registration_number' => 'MPCB/EW/2026/089',
+            'terms' => '1',
+            'password' => 'StrongPass1!',
+            'password_confirmation' => 'StrongPass1!',
+        ]);
+
+        $partnerOk->assertRedirect('/seller/dashboard');
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('partner_profiles', [
+            'company_name' => 'GreenLogix Recyclers',
+            'registration_number' => 'MPCB/EW/2026/089',
+            'verification_status' => 'pending',
+        ]);
+    }
 }

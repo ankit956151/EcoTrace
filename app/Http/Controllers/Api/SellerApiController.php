@@ -465,9 +465,9 @@ class SellerApiController extends BaseApiController
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:25'],
-            'company_name' => ['required', 'string', 'max:255'],
-            'registration_number' => ['nullable', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'regex:/^(?:\+91[\s\-]?)?[0-9]{5}[\s\-]?[0-9]{5}$/'],
+            'company_name' => ['required', 'string', 'min:2', 'max:255'],
+            'registration_number' => ['nullable', 'string', 'min:3', 'max:100', 'regex:/^[A-Za-z0-9\/\-\s.]{3,100}$/'],
             'city' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
         ]);

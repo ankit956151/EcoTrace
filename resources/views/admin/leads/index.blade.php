@@ -7,8 +7,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading">Chatbot Inquiries &amp; Leads</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Qualified pickup and device-selling leads captured automatically from EcoTrace Assistant.</p>
+            <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 font-heading">Chatbot Inquiries &amp; Leads</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Qualified pickup and device-selling leads captured automatically from EcoTrace Assistant.</p>
         </div>
     </div>
 
@@ -16,29 +16,29 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="stat-card">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Leads</p>
-                <p class="text-2xl font-extrabold text-slate-900 font-heading mt-1">{{ $summary['total'] }}</p>
+                <p class="text-xs font-medium text-slate-500">Total Leads</p>
+                <p class="text-2xl font-semibold text-slate-900 font-heading mt-1 tabular-nums">{{ $summary['total'] }}</p>
             </div>
             <span class="badge badge-neutral">All</span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">New</p>
-                <p class="text-2xl font-extrabold text-emerald-700 font-heading mt-1">{{ $summary['new'] }}</p>
+                <p class="text-xs font-medium text-slate-500">New</p>
+                <p class="text-2xl font-semibold text-emerald-700 font-heading mt-1 tabular-nums">{{ $summary['new'] }}</p>
             </div>
             <span class="badge badge-success">New</span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Contacted</p>
-                <p class="text-2xl font-extrabold text-sky-700 font-heading mt-1">{{ $summary['contacted'] }}</p>
+                <p class="text-xs font-medium text-slate-500">Contacted</p>
+                <p class="text-2xl font-semibold text-sky-700 font-heading mt-1 tabular-nums">{{ $summary['contacted'] }}</p>
             </div>
             <span class="badge badge-info">Active</span>
         </div>
         <div class="stat-card">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Converted</p>
-                <p class="text-2xl font-extrabold text-amber-700 font-heading mt-1">{{ $summary['converted'] }}</p>
+                <p class="text-xs font-medium text-slate-500">Converted</p>
+                <p class="text-2xl font-semibold text-amber-700 font-heading mt-1 tabular-nums">{{ $summary['converted'] }}</p>
             </div>
             <span class="badge badge-warning">Won</span>
         </div>
@@ -64,13 +64,13 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                        <th class="py-3.5 px-4">Lead / Contact</th>
-                        <th class="py-3.5 px-4">Device &amp; Model</th>
-                        <th class="py-3.5 px-4">Qty / Condition</th>
-                        <th class="py-3.5 px-4">City</th>
-                        <th class="py-3.5 px-4">Status</th>
-                        <th class="py-3.5 px-4 text-right">Actions</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                        <th class="py-2.5 px-4">Lead / Contact</th>
+                        <th class="py-2.5 px-4">Device &amp; Model</th>
+                        <th class="py-2.5 px-4">Qty / Condition</th>
+                        <th class="py-2.5 px-4">City</th>
+                        <th class="py-2.5 px-4">Status</th>
+                        <th class="py-2.5 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -94,9 +94,9 @@
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-3.5 px-4 align-middle">
-                                <p class="font-bold text-slate-900">{{ $lead->name ?: 'Website Visitor' }}</p>
+                                <p class="font-semibold text-slate-900">{{ $lead->name ?: 'Website Visitor' }}</p>
                                 @if($lead->phone)
-                                    <p class="text-xs text-emerald-700 font-semibold mt-0.5">{{ $lead->phone }}</p>
+                                    <p class="text-xs font-mono text-emerald-700 font-medium mt-0.5 tabular-nums">{{ $lead->phone }}</p>
                                 @endif
                                 @if($lead->email)
                                     <p class="text-xs text-slate-500">{{ $lead->email }}</p>
@@ -112,7 +112,7 @@
                             </td>
                             <td class="py-3.5 px-4 align-middle">
                                 <p class="font-medium text-slate-800">{{ $lead->city ?: '—' }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $lead->created_at->format('d M Y, H:i') }}</p>
+                                <p class="text-[11px] text-slate-500 tabular-nums">{{ $lead->created_at->format('d M Y, H:i') }}</p>
                             </td>
                             <td class="py-3.5 px-4 align-middle">
                                 <form method="POST" action="{{ route('admin.leads.status', $lead->uuid) }}">
@@ -157,7 +157,7 @@
      role="dialog"
      aria-modal="true"
      aria-labelledby="lead-modal-title">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
         <!-- Modal Header -->
         <div class="bg-[#06130D] text-white px-6 py-4 flex items-center justify-between gap-4 shrink-0">
             <div class="min-w-0">

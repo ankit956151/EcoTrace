@@ -28,3 +28,11 @@ yarn-error.log
 
 # Local project documentation folder
 /EWaste_Management_System_Documentation/
+
+# Local PDFs, report drafts, and manual screenshots
+*.pdf
+/CTRLBIZ_DIAGRAMS_REVIEW_AND_RECREATION.md
+/ECOTRACE_MASTER_PROJECT_REPORT.md
+/ECOTRACE_USER_MANUAL.md
+/SELLER_PORTAL_UIUX_AUDIT.md
+/docs/manual-screenshots/

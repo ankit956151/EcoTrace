@@ -217,7 +217,7 @@ class PublicApiController extends BaseApiController
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'regex:/^(?:\+91[\s\-]?)?[0-9]{5}[\s\-]?[0-9]{5}$/'],
             'subject' => ['required', 'string', 'max:100'],
             'message' => ['required', 'string', 'max:2000'],
         ]);

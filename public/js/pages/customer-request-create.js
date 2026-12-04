@@ -281,20 +281,94 @@
         });
     }
 
+    function setFieldError(input, message) {
+        if (!input) return;
+        const wrap = input.closest('[data-field]');
+        if (!wrap) return;
+        const err = wrap.querySelector('.field-error');
+        if (message) {
+            input.classList.add('border-rose-400');
+            input.setAttribute('aria-invalid', 'true');
+            if (err) {
+                err.textContent = message;
+                err.classList.remove('hidden');
+            }
+        } else {
+            input.classList.remove('border-rose-400');
+            input.removeAttribute('aria-invalid');
+            if (err) {
+                err.textContent = '';
+                err.classList.add('hidden');
+            }
+        }
+    }
+
+    function validateStepField(input) {
+        if (!input) return true;
+        const name = input.name;
+        const val = (input.value || '').trim();
+
+        if (input.required && !val) {
+            setFieldError(input, 'Required.');
+            return false;
+        }
+        if (name === 'pickup_address' && val.length < 5) {
+            setFieldError(input, 'Enter full street address (min 5 characters).');
+            return false;
+        }
+        if (name === 'pickup_city' && val.length < 2) {
+            setFieldError(input, 'Enter a valid city name.');
+            return false;
+        }
+        if (name === 'pickup_postal_code' && !/^[1-9][0-9]{5}$/.test(val)) {
+            setFieldError(input, 'Enter a valid 6-digit PIN code (e.g. 400001).');
+            return false;
+        }
+        if (name === 'preferred_date') {
+            const today = new Date().toISOString().split('T')[0];
+            if (val < today) {
+                setFieldError(input, 'Choose today or a future pickup date.');
+                return false;
+            }
+        }
+
+        setFieldError(input, '');
+        return true;
+    }
+
+    ['pickup_address', 'pickup_city', 'pickup_postal_code', 'preferred_date', 'preferred_time_slot'].forEach(function (fieldName) {
+        const input = form.elements[fieldName];
+        if (!input) return;
+        input.addEventListener('blur', function () { validateStepField(input); });
+        input.addEventListener('input', function () {
+            if (input.getAttribute('aria-invalid') === 'true') validateStepField(input);
+        });
+    });
+
     function goTo(target) {
         if (target > 1 && step === 1 && !validateStep1()) return;
 
         if (target > 2 && step <= 2) {
             const required = ['pickup_address', 'pickup_city', 'pickup_postal_code'];
-            let valid = true;
+            let firstInvalid = null;
             required.forEach(function (name) {
                 const input = form.elements[name];
-                const ok = input && String(input.value).trim() !== '';
-                markField(input, ok);
-                if (!ok) valid = false;
+                if (!validateStepField(input) && !firstInvalid) {
+                    firstInvalid = input;
+                }
             });
-            if (!valid) {
-                window.EcoTrace.toast('Fill in the pickup address, city and PIN code.', 'error');
+            if (firstInvalid) {
+                firstInvalid.focus();
+                window.EcoTrace.toast('Please fix the highlighted location fields.', 'error');
+                return;
+            }
+        }
+
+        if (target > 3 && step <= 3) {
+            const dateInput = form.elements.preferred_date;
+            if (!validateStepField(dateInput)) {
+                dateInput.focus();
+                window.EcoTrace.toast('Please choose a valid pickup date.', 'error');
                 return;
             }
         }

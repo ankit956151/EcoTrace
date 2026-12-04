@@ -94,8 +94,13 @@
                     <x-input
                         label="Emergency Operations Phone"
                         name="phone"
+                        type="tel"
+                        minlength="10"
+                        maxlength="10"
+                        pattern="[0-9]{10}"
+                        inputmode="numeric"
                         :value="auth()->user()->phone"
-                        placeholder="+91 98765 43210"
+                        placeholder="9876543210"
                     />
 
                     <div class="pt-2 flex justify-end">

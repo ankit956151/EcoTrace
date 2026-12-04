@@ -34,14 +34,15 @@
 
   body {
     background-color: var(--surface-muted);
-    color: #172B24;
+    color: #0F172A;
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.02em;
     color: var(--ink-900);
     text-wrap: balance;
@@ -74,13 +75,13 @@
 
   /* Cards */
   .eco-card {
-    @apply bg-white rounded-xl border border-slate-200/90 shadow-sm transition-all duration-200;
+    @apply bg-white rounded-lg border border-slate-200 transition-colors duration-150;
   }
   .eco-card-interactive {
-    @apply eco-card hover:border-emerald-300 hover:shadow-md;
+    @apply eco-card hover:border-slate-300;
   }
   .stat-card {
-    @apply bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-3 min-w-0;
+    @apply bg-white p-4 sm:p-5 rounded-lg border border-slate-200 flex items-center justify-between gap-3 min-w-0;
   }
 
   /* Badges */
@@ -356,35 +357,9 @@
   transform: translateY(0);
 }
 
-/* Smooth SVG & bar chart flow animations */
-@keyframes chartGrowY {
-  from { transform: scaleY(0); opacity: 0.4; }
-  to   { transform: scaleY(1); opacity: 1; }
-}
-
-@keyframes chartGrowX {
-  from { transform: scaleX(0); opacity: 0.5; }
-  to   { transform: scaleX(1); opacity: 1; }
-}
-
-@keyframes chartRingFade {
-  from { opacity: 0; transform: scale(0.92); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-.chart-bar-y {
-  transform-origin: bottom;
-  animation: chartGrowY 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--bar-delay, 0ms);
-}
-
-.chart-bar-x {
-  transform-origin: left;
-  animation: chartGrowX 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--bar-delay, 0ms);
-}
-
+/* Dashboard charts: static, crisp, no AI entrance animations */
+.chart-bar-y,
+.chart-bar-x,
 .chart-ring-segment {
-  transform-origin: center;
-  animation: chartRingFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: none !important;
 }

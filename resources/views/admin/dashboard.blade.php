@@ -22,8 +22,8 @@
         subtitle="Platform activity, partner verifications, and collection dispatch."
     >
         <x-slot:actions>
-            <a href="{{ route('admin.requests.index') }}" class="btn-outline btn-sm rounded-full px-4">Requests</a>
-            <a href="{{ route('admin.reports.index') }}" class="btn-primary btn-sm rounded-full px-4">Reports</a>
+            <a href="{{ route('admin.requests.index') }}" class="inline-flex items-center justify-center h-9 px-3.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 text-xs font-medium transition-colors">Requests</a>
+            <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center justify-center h-9 px-3.5 rounded-md bg-brand-700 text-white hover:bg-brand-800 text-xs font-medium transition-colors">Reports</a>
         </x-slot:actions>
     </x-page-header>
 
@@ -100,12 +100,15 @@
         $maxMonthly = max(1, (int) collect($monthlyRequests)->max('count'));
     @endphp
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {{-- Chart 1: Request Pipeline Distribution (Animated SVG Donut + Flow Bars) --}}
-        <section class="lg:col-span-6 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-            <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-base font-bold text-slate-900 tracking-tight">Request Pipeline Distribution</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Share of all logged requests by current state</p>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {{-- Chart 1: Request Pipeline Distribution --}}
+        <section class="lg:col-span-6 bg-white p-5 rounded-lg border border-slate-200 space-y-5">
+            <div class="border-b border-slate-100 pb-3.5 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900">Request Pipeline Distribution</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Share of all logged requests by current state</p>
+                </div>
+                <span class="text-xs font-medium text-slate-500 tabular-nums">{{ $stats['total_requests'] ?? 0 }} total</span>
             </div>
 
             @php
@@ -119,13 +122,13 @@
             @endphp
 
             <div class="flex flex-col sm:flex-row items-center gap-6 pt-1">
-                <div class="relative w-32 h-32 shrink-0 chart-ring-segment">
+                <div class="relative w-32 h-32 shrink-0">
                     <svg viewBox="0 0 92 92" class="w-full h-full -rotate-90" role="img" aria-label="Pipeline distribution chart">
-                        <circle cx="46" cy="46" r="38" fill="none" stroke="#F1F5F9" stroke-width="11" />
+                        <circle cx="46" cy="46" r="38" fill="none" stroke="#F1F5F9" stroke-width="10" />
                         @foreach($dashSegs as $seg)
                             @if($seg['count'] > 0)
                                 @php $len = ($seg['count'] / $chartTotal) * $dashCirc; @endphp
-                                <circle cx="46" cy="46" r="38" fill="none" stroke="{{ $seg['color'] }}" stroke-width="11"
+                                <circle cx="46" cy="46" r="38" fill="none" stroke="{{ $seg['color'] }}" stroke-width="10"
                                         stroke-dasharray="{{ number_format($len, 2, '.', '') }} {{ number_format($dashCirc, 2, '.', '') }}"
                                         stroke-dashoffset="{{ number_format(-$dashOffset, 2, '.', '') }}" />
                                 @php $dashOffset += $len; @endphp
@@ -133,61 +136,67 @@
                         @endforeach
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <span class="text-xl font-extrabold font-heading text-slate-900 tabular-nums">{{ $stats['total_requests'] ?? 0 }}</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total</span>
+                        <span class="text-xl font-semibold font-heading text-slate-900 tabular-nums">{{ $stats['total_requests'] ?? 0 }}</span>
+                        <span class="text-[11px] font-medium text-slate-500">Total</span>
                     </div>
                 </div>
 
                 <div class="space-y-3.5 flex-1 w-full text-xs">
                     <div>
-                        <div class="flex justify-between gap-3 font-semibold mb-1.5">
-                            <span class="text-slate-700">Submitted &amp; Under Review</span>
-                            <span class="text-slate-900 font-bold tabular-nums whitespace-nowrap">{{ $stats['pending_requests'] ?? 0 }} ({{ $pendingPct }}%)</span>
+                        <div class="flex justify-between gap-3 font-medium mb-1.5">
+                            <span class="text-slate-700 inline-flex items-center gap-2"><span class="w-2 h-2 rounded-xs bg-amber-500"></span>Submitted &amp; Under Review</span>
+                            <span class="text-slate-900 font-semibold tabular-nums whitespace-nowrap">{{ $stats['pending_requests'] ?? 0 }} <span class="text-slate-400 font-normal">({{ $pendingPct }}%)</span></span>
                         </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full chart-bar-x" style="width: {{ $pendingPct }}%; --bar-delay: 60ms;"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between gap-3 font-semibold mb-1.5">
-                            <span class="text-slate-700">Assigned / In Transit</span>
-                            <span class="text-slate-900 font-bold tabular-nums whitespace-nowrap">{{ $stats['assigned_requests'] ?? 0 }} ({{ $assignedPct }}%)</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-sky-500 rounded-full chart-bar-x" style="width: {{ $assignedPct }}%; --bar-delay: 140ms;"></div>
+                        <div class="w-full h-2 rounded-sm bg-slate-100 overflow-hidden">
+                            <div class="h-full bg-amber-500 rounded-sm" style="width: {{ $pendingPct }}%;"></div>
                         </div>
                     </div>
 
                     <div>
-                        <div class="flex justify-between gap-3 font-semibold mb-1.5">
-                            <span class="text-slate-700">Recycled &amp; Certified</span>
-                            <span class="text-slate-900 font-bold tabular-nums whitespace-nowrap">{{ $stats['completed_requests'] ?? 0 }} ({{ $completedPct }}%)</span>
+                        <div class="flex justify-between gap-3 font-medium mb-1.5">
+                            <span class="text-slate-700 inline-flex items-center gap-2"><span class="w-2 h-2 rounded-xs bg-sky-500"></span>Assigned / In Transit</span>
+                            <span class="text-slate-900 font-semibold tabular-nums whitespace-nowrap">{{ $stats['assigned_requests'] ?? 0 }} <span class="text-slate-400 font-normal">({{ $assignedPct }}%)</span></span>
                         </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-brand-600 rounded-full chart-bar-x" style="width: {{ $completedPct }}%; --bar-delay: 220ms;"></div>
+                        <div class="w-full h-2 rounded-sm bg-slate-100 overflow-hidden">
+                            <div class="h-full bg-sky-500 rounded-sm" style="width: {{ $assignedPct }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between gap-3 font-medium mb-1.5">
+                            <span class="text-slate-700 inline-flex items-center gap-2"><span class="w-2 h-2 rounded-xs bg-brand-600"></span>Recycled &amp; Certified</span>
+                            <span class="text-slate-900 font-semibold tabular-nums whitespace-nowrap">{{ $stats['completed_requests'] ?? 0 }} <span class="text-slate-400 font-normal">({{ $completedPct }}%)</span></span>
+                        </div>
+                        <div class="w-full h-2 rounded-sm bg-slate-100 overflow-hidden">
+                            <div class="h-full bg-brand-600 rounded-sm" style="width: {{ $completedPct }}%;"></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        {{-- Chart 2: Requests received per month (Animated Vertical Bars) --}}
-        <section class="lg:col-span-6 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-base font-bold text-slate-900 tracking-tight">Requests — Last 6 Months</h2>
+        {{-- Chart 2: Requests received per month --}}
+        <section class="lg:col-span-6 bg-white p-5 rounded-lg border border-slate-200 flex flex-col justify-between space-y-4">
+            <div class="border-b border-slate-100 pb-3.5">
+                <h2 class="text-sm font-semibold text-slate-900">Requests — Last 6 Months</h2>
                 <p class="text-xs text-slate-500 mt-0.5">New pickup requests logged per calendar month</p>
             </div>
 
-            <div class="h-40 flex items-end justify-between pt-4 gap-3 text-xs font-semibold text-slate-500">
+            <div class="relative h-44 flex items-end justify-between pt-4 gap-3 text-xs text-slate-500">
+                {{-- Subtle horizontal reference gridlines --}}
+                <div class="absolute inset-x-0 top-4 bottom-6 flex flex-col justify-between pointer-events-none" aria-hidden="true">
+                    <div class="border-b border-dashed border-slate-200/70 w-full"></div>
+                    <div class="border-b border-dashed border-slate-200/70 w-full"></div>
+                    <div class="border-b border-slate-200 w-full"></div>
+                </div>
                 @foreach($monthlyRequests as $idx => $month)
                     @php
                         $barPct = $month['count'] > 0 ? max(8, (int) round(($month['count'] / $maxMonthly) * 100)) : 4;
                     @endphp
-                    <div class="flex-1 min-w-0 flex flex-col items-center gap-1.5 h-full justify-end group">
-                        <span class="text-slate-800 font-bold tabular-nums">{{ $month['count'] }}</span>
-                        <div class="w-full max-w-[44px] transition-colors rounded-t-lg chart-bar-y {{ $month['count'] > 0 ? 'bg-emerald-400 group-hover:bg-brand-600' : 'bg-slate-100' }}" style="height: {{ $barPct }}%; --bar-delay: {{ $idx * 70 }}ms;" role="img" aria-label="{{ $month['count'] }} requests in {{ $month['label'] }}"></div>
-                        <span>{{ $month['label'] }}</span>
+                    <div class="relative z-10 flex-1 min-w-0 flex flex-col items-center gap-1.5 h-full justify-end group">
+                        <span class="text-slate-800 font-semibold tabular-nums text-[11px]">{{ $month['count'] }}</span>
+                        <div class="w-full max-w-[36px] transition-colors rounded-t-sm {{ $month['count'] > 0 ? 'bg-brand-600 group-hover:bg-brand-700' : 'bg-slate-200' }}" style="height: {{ $barPct }}%;" role="img" aria-label="{{ $month['count'] }} requests in {{ $month['label'] }}"></div>
+                        <span class="text-[11px] font-medium text-slate-500">{{ $month['label'] }}</span>
                     </div>
                 @endforeach
             </div>
@@ -195,19 +204,20 @@
     </div>
 
     {{-- Operational Tables: Recent Requests & Verification Queue --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {{-- Recent Requests --}}
-        <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden min-w-0">
-            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <section class="lg:col-span-8 bg-white rounded-lg border border-slate-200 overflow-hidden min-w-0">
+            <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <h2 class="text-base font-bold text-slate-900 tracking-tight">Recent E-Waste Requests</h2>
-                    <p class="text-xs text-slate-500">Pickups requiring review, dispatch, or audit</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Recent E-Waste Requests</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Pickups requiring review, dispatch, or audit</p>
                 </div>
                 <a href="{{ route('admin.requests.index') }}"
                    title="All requests"
                    aria-label="All requests"
-                   class="w-9 h-9 rounded-full text-slate-500 hover:bg-slate-100 hover:text-brand-700 flex items-center justify-center transition-colors shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                   class="inline-flex items-center gap-1 px-2.5 h-8 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors shrink-0">
+                    <span>View all</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
                 </a>
@@ -247,47 +257,45 @@
                 {{-- Desktop full-fit table (zero horizontal scroll) --}}
                 <table class="hidden md:table w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                            <th class="py-3 px-4">Request</th>
-                            <th class="py-3 px-4">Customer</th>
-                            <th class="py-3 px-4">Partner</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4 text-right">Action</th>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                            <th class="py-2.5 px-4">Request</th>
+                            <th class="py-2.5 px-4">Customer</th>
+                            <th class="py-2.5 px-4">Partner</th>
+                            <th class="py-2.5 px-4">Status</th>
+                            <th class="py-2.5 px-4 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-xs">
                         @foreach($recentRequests as $req)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3.5 px-4">
-                                    <a href="{{ route('admin.requests.show', $req) }}" class="font-mono font-bold text-brand-800 hover:underline block">
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-3 px-4">
+                                    <a href="{{ route('admin.requests.show', $req) }}" class="font-mono font-semibold text-brand-800 hover:underline block">
                                         {{ $req->reference_no }}
                                     </a>
-                                    <span class="text-[11px] text-slate-500">{{ \Carbon\Carbon::parse($req->preferred_date)->format('M d') }}</span>
+                                    <span class="text-[11px] text-slate-500 tabular-nums">{{ \Carbon\Carbon::parse($req->preferred_date)->format('M d') }}</span>
                                 </td>
-                                <td class="py-3.5 px-4">
-                                    <div class="font-semibold text-slate-800">{{ $req->user->name ?? 'Customer' }}</div>
+                                <td class="py-3 px-4">
+                                    <div class="font-medium text-slate-900">{{ $req->user->name ?? 'Customer' }}</div>
                                     <div class="text-[11px] text-slate-500">{{ $req->pickup_city }}</div>
                                 </td>
-                                <td class="py-3.5 px-4">
+                                <td class="py-3 px-4">
                                     @if($req->activeAssignment && $req->activeAssignment->partner)
-                                        <span class="font-semibold text-slate-800">{{ $req->activeAssignment->partner->company_name }}</span>
+                                        <span class="font-medium text-slate-800">{{ $req->activeAssignment->partner->company_name }}</span>
                                     @else
-                                        <a href="{{ route('admin.requests.show', $req) }}" class="text-xs font-bold text-amber-700 hover:underline">
+                                        <a href="{{ route('admin.requests.show', $req) }}" class="text-xs font-medium text-amber-700 hover:underline">
                                             Assign Partner
                                         </a>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4">
+                                <td class="py-3 px-4">
                                     <x-badge :status="$req->current_status" />
                                 </td>
-                                <td class="py-3.5 px-4 text-right">
+                                <td class="py-3 px-4 text-right">
                                     <a href="{{ route('admin.requests.show', $req) }}"
                                        title="Inspect request {{ $req->reference_no }}"
                                        aria-label="Inspect request {{ $req->reference_no }}"
-                                       class="inline-flex w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 hover:bg-emerald-50/50 items-center justify-center transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                        </svg>
+                                       class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900 text-xs font-medium transition-colors">
+                                        <span>Inspect</span>
                                     </a>
                                 </td>
                             </tr>
@@ -302,13 +310,13 @@
         </section>
 
         {{-- Pending Partner Verification Queue --}}
-        <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4 min-w-0">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <section class="lg:col-span-4 bg-white rounded-lg border border-slate-200 p-5 space-y-4 min-w-0">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                 <div class="min-w-0">
-                    <h2 class="text-base font-bold text-slate-900 tracking-tight">Verification Queue</h2>
-                    <p class="text-xs text-slate-500">Partners awaiting license check</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Verification Queue</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Partners awaiting license check</p>
                 </div>
-                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-bold text-brand-700 hover:underline shrink-0">
+                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-medium text-brand-700 hover:underline shrink-0 tabular-nums">
                     View ({{ $stats['pending_partners'] ?? 0 }})
                 </a>
             </div>
@@ -316,26 +324,26 @@
             @if(isset($pendingPartners) && $pendingPartners->count() > 0)
                 <div class="space-y-3">
                     @foreach($pendingPartners as $partner)
-                        <div class="p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 space-y-2 text-xs">
+                        <div class="p-3.5 rounded-md border border-slate-200 bg-slate-50/50 space-y-2 text-xs">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="font-bold text-slate-900 min-w-0 break-words">{{ $partner->company_name }}</h3>
+                                <h3 class="font-semibold text-slate-900 min-w-0 break-words">{{ $partner->company_name }}</h3>
                                 <span class="badge-warning badge text-[10px] shrink-0">Pending</span>
                             </div>
                             <p class="text-slate-600 text-xs">Contact: {{ $partner->user->name ?? 'Rep' }} &bull; Reg: <span class="font-mono">{{ $partner->registration_number ?? 'In review' }}</span></p>
                             <div class="pt-1 flex items-center gap-2">
                                 <form action="{{ route('admin.verifications.verify', $partner) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn-primary btn-sm rounded-full text-xs">Approve</button>
+                                    <button type="submit" class="inline-flex items-center justify-center h-8 px-3 rounded-md bg-brand-700 text-white hover:bg-brand-800 text-xs font-medium transition-colors cursor-pointer">Approve</button>
                                 </form>
-                                <a href="{{ route('admin.partners.show', $partner) }}" class="btn-outline btn-sm rounded-full text-xs">Review Docs</a>
+                                <a href="{{ route('admin.partners.show', $partner) }}" class="inline-flex items-center justify-center h-8 px-3 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors">Review Docs</a>
                             </div>
                         </div>
                     @endforeach
                 </div>
             @else
                 <div class="text-center py-8 text-xs text-slate-500 space-y-2">
-                    <svg class="w-8 h-8 mx-auto text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <p class="font-semibold text-slate-800">Verification Queue Clear</p>
+                    <svg class="w-7 h-7 mx-auto text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <p class="font-medium text-slate-800">Verification Queue Clear</p>
                     <p>All collection partners are currently verified and active.</p>
                 </div>
             @endif

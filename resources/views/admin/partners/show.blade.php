@@ -1,10 +1,10 @@
 @extends('layouts.admin')
 
-@section('title', 'Partner Dossier â€” ' . $partner->company_name)
+@section('title', 'Partner Dossier — ' . $partner->company_name)
 @section('page_title', 'Partner Organization Dossier & Compliance')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-6 min-w-0">
     <x-page-header
         :title="$partner->company_name"
         subtitle="Registration No: {{ $partner->registration_number ?? 'Pending' }}"
@@ -36,18 +36,18 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
         <!-- Partner Meta -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4 text-xs">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4 text-xs min-w-0">
             <h4 class="font-bold text-slate-900 border-b border-slate-100 pb-2">Accreditation Profile</h4>
-            <div>
+            <div class="min-w-0">
                 <span class="text-slate-500 block text-[11px] uppercase font-bold">Authorized Representative:</span>
-                <p class="font-semibold text-slate-800">{{ $partner->user->name ?? 'Representative' }}</p>
-                <p class="text-slate-500">{{ $partner->user->email ?? '' }} &bull; {{ $partner->user->phone ?? '+91 N/A' }}</p>
+                <p class="font-semibold text-slate-800 break-words">{{ $partner->user->name ?? 'Representative' }}</p>
+                <p class="text-slate-500 break-all">{{ $partner->user->email ?? '' }} &bull; {{ $partner->user->phone ?? '+91 N/A' }}</p>
             </div>
-            <div>
+            <div class="min-w-0">
                 <span class="text-slate-500 block text-[11px] uppercase font-bold">Logistics Coverage Areas:</span>
-                <p class="font-semibold text-brand-900">{{ implode(', ', $partner->service_areas ?? ['Mumbai']) }}</p>
+                <p class="font-semibold text-brand-900 break-words">{{ implode(', ', $partner->service_areas ?? ['Mumbai']) }}</p>
             </div>
             <div>
                 <span class="text-slate-500 block text-[11px] uppercase font-bold">Verification Timestamp:</span>
@@ -60,15 +60,15 @@
                 @if($partner->documents && $partner->documents->count() > 0)
                     <div class="space-y-2">
                         @foreach($partner->documents as $doc)
-                            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
-                                <div class="overflow-hidden pr-2">
+                            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <p class="font-bold text-slate-900 truncate">{{ $doc->original_filename ?: ucwords(str_replace('_', ' ', $doc->document_type)) }}</p>
-                                    <p class="text-[10px] text-slate-500">
+                                    <p class="text-[10px] text-slate-500 break-words">
                                         {{ ucwords(str_replace('_', ' ', $doc->document_type)) }} &bull;
                                         Exp: {{ $doc->expiry_date ? $doc->expiry_date->format('M Y') : 'N/A' }}
                                     </p>
                                 </div>
-                                <div class="flex items-center space-x-2 flex-shrink-0">
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
                                     <span class="badge text-[10px] {{ $doc->verification_status === 'verified' || $doc->verification_status === 'approved' ? 'badge-success' : 'badge-warning' }}">
                                         {{ ucfirst($doc->verification_status) }}
                                     </span>
@@ -87,38 +87,53 @@
         </div>
 
         <!-- Assignments Handled by this Partner -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 min-w-0">
             <h4 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Assigned Pickup Jobs</h4>
-            <div class="overflow-x-auto">
-                <table class="eco-table">
-                    <thead>
-                        <tr>
-                            <th>Reference</th>
-                            <th>Status</th>
-                            <th>Assigned Date</th>
-                            <th class="text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-xs">
-                        @if($partner->assignments && $partner->assignments->count() > 0)
+            @if($partner->assignments && $partner->assignments->count() > 0)
+                {{-- Mobile Cards (no horizontal scroll or text overlap) --}}
+                <div class="space-y-2.5 md:hidden">
+                    @foreach($partner->assignments as $asg)
+                        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 text-xs flex items-center justify-between gap-3">
+                            <div class="min-w-0 space-y-1">
+                                <p class="font-bold text-slate-900 truncate">{{ $asg->pickupRequest->reference_no ?? 'REQ' }}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <x-badge :status="$asg->status" />
+                                    <span class="text-[11px] text-slate-500">{{ $asg->created_at->format('M d, Y') }}</span>
+                                </div>
+                            </div>
+                            <a href="{{ $asg->pickupRequest ? route('admin.requests.show', $asg->pickupRequest) : '#' }}" class="btn-secondary btn-sm text-[11px] shrink-0">Inspect</a>
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Desktop Table --}}
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="eco-table w-full">
+                        <thead>
+                            <tr>
+                                <th class="!whitespace-normal">Reference</th>
+                                <th class="whitespace-nowrap">Status</th>
+                                <th class="whitespace-nowrap">Assigned Date</th>
+                                <th class="text-right whitespace-nowrap">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs">
                             @foreach($partner->assignments as $asg)
-                                <tr>
-                                    <td class="font-bold text-slate-900">{{ $asg->pickupRequest->reference_no ?? 'REQ' }}</td>
-                                    <td><x-badge :status="$asg->status" /></td>
-                                    <td>{{ $asg->created_at->format('M d, Y') }}</td>
-                                    <td class="text-right">
+                                <tr class="align-middle">
+                                    <td class="font-bold text-slate-900 !whitespace-normal break-words">{{ $asg->pickupRequest->reference_no ?? 'REQ' }}</td>
+                                    <td class="whitespace-nowrap"><x-badge :status="$asg->status" /></td>
+                                    <td class="whitespace-nowrap">{{ $asg->created_at->format('M d, Y') }}</td>
+                                    <td class="text-right whitespace-nowrap">
                                         <a href="{{ $asg->pickupRequest ? route('admin.requests.show', $asg->pickupRequest) : '#' }}" class="btn-secondary btn-sm text-[11px]">Inspect</a>
                                     </td>
                                 </tr>
                             @endforeach
-                        @else
-                            <tr>
-                                <td colspan="4" class="text-center text-slate-500 py-4">No jobs assigned yet.</td>
-                            </tr>
-                        @endif
-                    </tbody>
-                </table>
-            </div>
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <p class="text-center text-slate-500 py-4 text-xs">No jobs assigned yet.</p>
+            @endif
         </div>
     </div>
 </div>

@@ -53,7 +53,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <x-input label="Phone Number" name="phone" placeholder="+91 98765 43210" />
+                    <x-input label="Phone Number" name="phone" type="tel" minlength="10" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="9876543210" />
                     <x-input label="Default City" name="city" placeholder="e.g. Mumbai" />
                 </div>
 

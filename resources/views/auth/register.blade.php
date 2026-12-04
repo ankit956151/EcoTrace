@@ -192,7 +192,7 @@
                     </div>
                     <div data-field>
                         <label for="phone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Mobile Phone <span class="text-rose-600">*</span></label>
-                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" class="form-input !py-2 @error('phone') border-rose-400 @enderror">
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" required minlength="10" maxlength="10" pattern="[0-9]{10}" autocomplete="tel" inputmode="numeric" placeholder="9876543210" class="form-input !py-2 @error('phone') border-rose-400 @enderror">
                         <p class="field-error hidden mt-0.5 text-[11px] text-rose-600 font-medium" aria-live="polite"></p>
                     </div>
                 </div>
@@ -220,7 +220,7 @@
                     </div>
                     <div data-field>
                         <label for="postal_code" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">PIN Code <span class="text-rose-600">*</span></label>
-                        <input type="text" id="postal_code" name="postal_code" value="{{ old('postal_code') }}" required autocomplete="postal-code" inputmode="numeric" placeholder="400001" class="form-input !py-2 @error('postal_code') border-rose-400 @enderror">
+                        <input type="text" id="postal_code" name="postal_code" value="{{ old('postal_code') }}" required minlength="6" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code" inputmode="numeric" placeholder="400001" class="form-input !py-2 @error('postal_code') border-rose-400 @enderror">
                         <p class="field-error hidden mt-0.5 text-[11px] text-rose-600 font-medium" aria-live="polite"></p>
                     </div>
                     <div data-field class="sm:col-span-2">
@@ -309,8 +309,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (partnerFields) partnerFields.classList.toggle('hidden', !isSeller);
         if (infoCustomer) infoCustomer.classList.toggle('hidden', isSeller);
         if (infoSeller) infoSeller.classList.toggle('hidden', !isSeller);
-        if (companyInput) companyInput.required = isSeller;
-        if (regInput) regInput.required = isSeller;
+        if (companyInput) {
+            companyInput.required = isSeller;
+            if (!isSeller) setFieldError(companyInput, '');
+        }
+        if (regInput) {
+            regInput.required = isSeller;
+            if (!isSeller) setFieldError(regInput, '');
+        }
     }
 
     if (roleCustomer) roleCustomer.addEventListener('change', syncRole);
@@ -417,12 +423,24 @@ document.addEventListener('DOMContentLoaded', function () {
             setFieldError(input, 'Invalid email.');
             return false;
         }
-        if (name === 'phone' && !/^[0-9+\-\s()]{7,20}$/.test(val)) {
-            setFieldError(input, 'Invalid phone.');
+        if (name === 'phone') {
+            if (!/^[0-9]{10}$/.test(val)) {
+                setFieldError(input, 'Enter a valid 10-digit mobile number.');
+                return false;
+            }
+        }
+        if (name === 'postal_code') {
+            if (!/^[1-9][0-9]{5}$/.test(val)) {
+                setFieldError(input, 'Enter a valid 6-digit PIN code (e.g. 400001).');
+                return false;
+            }
+        }
+        if (name === 'company_name' && input.required && val.length < 2) {
+            setFieldError(input, 'Min 2 characters.');
             return false;
         }
-        if (name === 'postal_code' && !/^[A-Za-z0-9\-\s]{4,12}$/.test(val)) {
-            setFieldError(input, 'Invalid PIN code.');
+        if (name === 'registration_number' && input.required && (val.length < 3 || !/^[A-Za-z0-9\/\-\s.]{3,100}$/.test(val))) {
+            setFieldError(input, 'Enter a valid registration number (min 3 chars).');
             return false;
         }
         if (name === 'address' && val.length < 5) {

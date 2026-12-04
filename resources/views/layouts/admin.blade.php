@@ -39,38 +39,38 @@
     ];
 @endphp
 
-<div class="h-screen h-[100dvh] flex overflow-hidden bg-[#F8FAF7]">
+<div class="h-screen h-[100dvh] flex overflow-hidden bg-slate-50">
     {{-- Mobile & Tablet Sidebar Backdrop Overlay --}}
-    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-200 ease-in-out" aria-hidden="true"></div>
+    <div id="admin-sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden transition-opacity duration-150" aria-hidden="true"></div>
 
     {{-- Left Sidebar — Fixed on Desktop, Slide-Over Drawer on Mobile/Tablet --}}
-    <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 h-full flex flex-col shrink-0 bg-[#06130D] text-emerald-100/85 border-r border-emerald-900/70 shadow-2xl lg:shadow-none -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out select-none overflow-hidden" aria-label="Admin Navigation Sidebar">
+    <aside id="admin-sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-60 xl:w-64 h-full flex flex-col shrink-0 bg-[#06130D] text-emerald-100/85 border-r border-emerald-900/70 shadow-xl lg:shadow-none -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out select-none overflow-hidden" aria-label="Admin Navigation Sidebar">
         {{-- Brand Header --}}
-        <div class="h-14 xl:h-16 flex items-center justify-between px-4 border-b border-emerald-900/70 shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 min-w-0 rounded-lg focus-visible:outline-lime-300" aria-label="EcoTrace Admin Dashboard">
-                <img src="{{ asset('images/brand/ecotrace-logo-dark.png') }}" alt="EcoTrace" width="144" height="48" class="h-7 xl:h-8 w-auto object-contain">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-900/90 text-lime-300 border border-emerald-800 shrink-0">Admin</span>
+        <div class="h-14 flex items-center justify-between px-4 border-b border-emerald-900/70 shrink-0">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0 rounded-md focus-visible:outline-lime-300" aria-label="EcoTrace Admin Dashboard">
+                <img src="{{ asset('images/brand/ecotrace-logo-dark.png') }}" alt="EcoTrace" width="144" height="48" class="h-7 w-auto object-contain">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-emerald-900/90 text-lime-300 border border-emerald-800 shrink-0">Admin</span>
             </a>
 
-            <button type="button" id="admin-drawer-close" class="lg:hidden w-11 h-11 rounded-xl text-emerald-200/80 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer" aria-label="Close navigation drawer">
+            <button type="button" id="admin-drawer-close" class="lg:hidden w-10 h-10 rounded-md text-emerald-200/80 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer" aria-label="Close navigation drawer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
 
-        {{-- Navigation Groups (Compact vertical rhythm on PC so all 12 items fit without scrolling) --}}
-        <nav class="flex-1 px-3 py-2.5 lg:py-2 2xl:py-3 space-y-4 lg:space-y-2.5 2xl:space-y-3.5 overflow-y-auto lg:overflow-y-visible text-sm font-medium" aria-label="Sidebar navigation">
+        {{-- Navigation Groups --}}
+        <nav class="flex-1 px-3 py-3 space-y-4 overflow-y-auto text-sm" aria-label="Sidebar navigation">
             @foreach($navGroups as $group)
                 <div>
-                    <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300/60">{{ $group['label'] }}</p>
-                    <ul class="space-y-1 lg:space-y-0.5">
+                    <p class="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-emerald-300/60">{{ $group['label'] }}</p>
+                    <ul class="space-y-0.5">
                         @foreach($group['items'] as $item)
                             @php $active = request()->routeIs($item['pattern']); @endphp
                             <li>
                                 <a href="{{ route($item['route']) }}"
                                    @if($active) aria-current="page" @endif
-                                   class="flex items-center gap-2.5 px-3 min-h-[44px] lg:min-h-[32px] 2xl:min-h-[36px] py-1 rounded-lg lg:rounded-lg text-xs font-semibold transition-colors duration-150 {{ $active ? 'bg-emerald-900/90 text-lime-300 ring-1 ring-lime-300/25' : 'text-emerald-100/80 hover:text-white hover:bg-white/[0.06]' }}">
+                                   class="flex items-center gap-2.5 px-2.5 min-h-[40px] lg:min-h-[34px] py-1.5 rounded-md text-[13px] font-medium transition-colors duration-150 {{ $active ? 'bg-emerald-900/90 text-lime-300' : 'text-emerald-100/80 hover:text-white hover:bg-white/[0.06]' }}">
                                     <svg class="w-4 h-4 shrink-0 {{ $active ? 'text-lime-300' : 'text-emerald-300/70' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $item['icon'] }}"></path>
                                     </svg>
                                     <span class="truncate">{{ $item['label'] }}</span>
                                 </a>
@@ -82,21 +82,21 @@
         </nav>
 
         {{-- Sidebar Footer: Admin Account & Sign Out --}}
-        <div class="p-2.5 border-t border-emerald-900/70 shrink-0">
-            <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-white/[0.04] border border-emerald-900/80">
+        <div class="p-3 border-t border-emerald-900/70 shrink-0">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-md bg-white/[0.04] border border-emerald-900/80">
                 <a href="{{ route('admin.profile') }}" class="flex items-center gap-2.5 min-w-0 flex-1 group" title="View Admin Profile">
-                    <span class="w-8 h-8 rounded-lg bg-lime-300 text-brand-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+                    <span class="w-8 h-8 rounded-md bg-lime-300 text-brand-950 font-semibold text-xs flex items-center justify-center shrink-0">
                         {{ $adminInitials }}
                     </span>
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold text-white truncate leading-tight group-hover:text-lime-300 transition-colors">{{ $adminName }}</p>
-                        <span class="text-[10px] text-emerald-200/70 block truncate">System Admin</span>
+                        <p class="text-xs font-medium text-white truncate leading-tight group-hover:text-lime-300 transition-colors">{{ $adminName }}</p>
+                        <span class="text-[11px] text-emerald-200/70 block truncate">System Admin</span>
                     </div>
                 </a>
                 <form action="{{ route('logout') }}" method="POST" class="shrink-0">
                     @csrf
-                    <button type="submit" class="w-10 h-10 lg:w-8 lg:h-8 flex items-center justify-center text-emerald-200/70 hover:text-rose-300 hover:bg-rose-950/60 rounded-lg transition-colors cursor-pointer" title="Sign Out" aria-label="Sign Out">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <button type="submit" class="w-9 h-9 lg:w-8 lg:h-8 flex items-center justify-center text-emerald-200/70 hover:text-rose-300 hover:bg-rose-950/60 rounded-md transition-colors cursor-pointer" title="Sign Out" aria-label="Sign Out">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </button>
                 </form>
             </div>
@@ -105,22 +105,23 @@
 
     {{-- Right Side: Fixed Top Header + Independently Scrollable Main Workspace --}}
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        <header class="h-16 shrink-0 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 z-30">
+        <header class="h-14 shrink-0 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 z-30">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" id="admin-drawer-toggle" class="lg:hidden w-11 h-11 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0" aria-label="Toggle navigation drawer">
+                <button type="button" id="admin-drawer-toggle" class="lg:hidden w-10 h-10 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer shrink-0" aria-label="Toggle navigation drawer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
 
-                <div class="min-w-0">
-                    <p class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-tight truncate">
+                <div class="flex items-center gap-2 min-w-0 text-sm">
+                    <span class="hidden sm:inline text-slate-400 font-medium">Control Panel</span>
+                    <span class="hidden sm:inline text-slate-300">/</span>
+                    <p class="font-semibold text-slate-900 tracking-tight truncate">
                         @yield('page_title', 'Administrative Overview')
                     </p>
-                    <p class="hidden sm:block text-[11px] text-slate-500 font-medium">EcoTrace Control Panel</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                     Live Platform
                 </span>
@@ -130,16 +131,16 @@
                    rel="noopener noreferrer"
                    title="Open Public Website in new tab"
                    aria-label="Open Public Website in new tab"
-                   class="w-10 h-10 sm:w-auto sm:px-3 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-brand-600 hover:text-brand-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                   class="h-8 px-2.5 rounded-md border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     <span class="hidden sm:inline">Public Site</span>
                 </a>
 
                 <a href="{{ route('admin.notifications.index') }}"
-                   class="w-11 h-11 sm:w-10 sm:h-10 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors"
+                   class="w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-slate-300 flex items-center justify-center transition-colors"
                    title="System Notifications"
                    aria-label="System Notifications">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
                 </a>
 
                 {{-- Admin Profile Dropdown --}}
@@ -150,17 +151,17 @@
                             data-target="admin-profile-menu"
                             aria-haspopup="true"
                             aria-label="Admin account menu"
-                            class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 min-h-[40px] rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer">
-                        <span class="w-7 h-7 rounded-full bg-emerald-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">
+                            class="flex items-center gap-2 pl-1.5 pr-2.5 h-8 rounded-md border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer">
+                        <span class="w-5 h-5 rounded bg-emerald-100 text-brand-800 font-semibold text-[11px] flex items-center justify-center shrink-0" aria-hidden="true">
                             {{ $adminInitials }}
                         </span>
-                        <span class="hidden md:inline-block text-xs font-semibold text-slate-800 max-w-[120px] truncate text-left">
+                        <span class="hidden md:inline-block text-xs font-medium text-slate-800 max-w-[120px] truncate text-left">
                             {{ $adminName }}
                         </span>
-                        <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </button>
 
-                    <div id="admin-profile-menu" class="dropdown-menu hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50 text-xs">
+                    <div id="admin-profile-menu" class="dropdown-menu hidden absolute right-0 mt-1.5 w-56 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50 text-xs">
                         <div class="px-4 py-2.5 border-b border-slate-100">
                             <p class="font-bold text-slate-900 truncate">{{ $adminName }}</p>
                             <p class="text-[11px] text-slate-500 truncate">{{ $adminUser->email ?? 'admin@ecotrace.test' }}</p>
@@ -192,8 +193,8 @@
         </header>
 
         {{-- Independently Scrollable Main Content --}}
-        <main id="main-content" class="flex-1 overflow-y-auto min-h-0 bg-[#F8FAF7] admin-scrollbar">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main id="main-content" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden min-h-0 bg-slate-50 admin-scrollbar">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 @if(session('success'))
                     <div role="status" class="alert-box mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between gap-3 text-sm font-medium shadow-sm">
                         <div class="flex items-center gap-2.5">

@@ -74,7 +74,7 @@
                     </div>
                     <div data-field>
                         <label for="phone" class="form-label">Dispatch helpline phone</label>
-                        <input id="phone" name="phone" required placeholder="+91 98765 43210" class="form-input">
+                        <input id="phone" name="phone" type="tel" required minlength="10" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="9876543210" class="form-input">
                     </div>
                 </div>
 

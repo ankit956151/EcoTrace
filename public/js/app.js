@@ -545,4 +545,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
         footerCols.forEach(col => observer.observe(col));
     }
+
+    // Global numeric/character sanitization for Mobile Phone and PIN Code inputs across all forms
+    function sanitizePhoneInput(input) {
+        const cleaned = input.value.replace(/\D/g, '').slice(0, 10);
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+        }
+    }
+
+    function sanitizePinInput(input) {
+        const cleaned = input.value.replace(/\D/g, '').slice(0, 6);
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+        }
+    }
+
+    document.querySelectorAll('input[name="phone"]').forEach(function (input) {
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('minlength', '10');
+        input.setAttribute('maxlength', '10');
+        input.setAttribute('pattern', '[0-9]{10}');
+        input.addEventListener('input', function () { sanitizePhoneInput(input); });
+    });
+
+    document.querySelectorAll('input[name="postal_code"], input[name="pickup_postal_code"]').forEach(function (input) {
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('minlength', '6');
+        input.setAttribute('maxlength', '6');
+        input.setAttribute('pattern', '[1-9][0-9]{5}');
+        input.addEventListener('input', function () { sanitizePinInput(input); });
+    });
 });

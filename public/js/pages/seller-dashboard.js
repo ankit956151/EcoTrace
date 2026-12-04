@@ -17,21 +17,14 @@
     }
 
     function kpiTile(label, value, subtitle, tone, iconPath) {
-        const tones = {
-            amber: 'bg-amber-50 text-amber-700 border-amber-100',
-            sky: 'bg-sky-50 text-sky-700 border-sky-100',
-            emerald: 'bg-emerald-50 text-brand-700 border-emerald-100',
-            slate: 'bg-slate-100 text-slate-700 border-slate-200'
-        };
-
-        return '<article class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs flex items-start justify-between gap-3 min-w-0 chart-ring-segment">' +
+        return '<article class="bg-white rounded-lg border border-slate-200 hover:border-slate-300 transition-colors p-4 sm:p-5 flex items-start justify-between gap-3 min-w-0">' +
             '<div class="min-w-0 flex-1">' +
-                '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">' + ui.esc(label) + '</p>' +
-                '<p class="mt-1.5 text-2xl sm:text-3xl font-extrabold font-heading tracking-tight text-slate-900 tabular-nums">' + ui.esc(value) + '</p>' +
+                '<p class="text-xs font-medium text-slate-500">' + ui.esc(label) + '</p>' +
+                '<p class="mt-1.5 text-2xl font-semibold font-heading tracking-tight text-slate-900 tabular-nums">' + ui.esc(value) + '</p>' +
                 '<p class="mt-1 text-xs text-slate-500 break-words">' + ui.esc(subtitle) + '</p>' +
             '</div>' +
-            '<span class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ' + (tones[tone] || tones.emerald) + '" aria-hidden="true">' +
-                '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + iconPath + '"></path></svg>' +
+            '<span class="w-8 h-8 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600 flex items-center justify-center shrink-0" aria-hidden="true">' +
+                '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="' + iconPath + '"></path></svg>' +
             '</span>' +
         '</article>';
     }
@@ -64,32 +57,32 @@
             return svg;
         }).join('');
 
-        const bars = segments.map(function (seg, idx) {
+        const bars = segments.map(function (seg) {
             const pct = total > 0 ? Math.round((seg.count / safeTotal) * 100) : 0;
             return '<div class="space-y-1">' +
                 '<div class="flex items-center justify-between gap-2 text-xs">' +
-                    '<span class="font-semibold text-slate-700 flex items-center gap-2">' +
-                        '<span class="w-2 h-2 rounded-full ' + seg.bar + ' shrink-0"></span>' +
+                    '<span class="font-medium text-slate-700 flex items-center gap-2">' +
+                        '<span class="w-2 h-2 rounded-xs ' + seg.bar + ' shrink-0"></span>' +
                         ui.esc(seg.label) +
                     '</span>' +
-                    '<span class="font-bold text-slate-900 tabular-nums">' + seg.count + ' <span class="text-slate-400 font-medium">(' + pct + '%)</span></span>' +
+                    '<span class="font-semibold text-slate-900 tabular-nums">' + seg.count + ' <span class="text-slate-400 font-normal">(' + pct + '%)</span></span>' +
                 '</div>' +
-                '<div class="h-2 rounded-full bg-slate-100 overflow-hidden">' +
-                    '<div class="h-full rounded-full ' + seg.bar + ' chart-bar-x" style="width: ' + pct + '%; --bar-delay: ' + (idx * 70) + 'ms;"></div>' +
+                '<div class="h-2 rounded-sm bg-slate-100 overflow-hidden">' +
+                    '<div class="h-full rounded-sm ' + seg.bar + '" style="width: ' + pct + '%;"></div>' +
                 '</div>' +
             '</div>';
         }).join('');
 
         pipelineWrap.innerHTML =
             '<div class="flex flex-col sm:flex-row items-center gap-6">' +
-                '<div class="relative w-32 h-32 shrink-0 chart-ring-segment">' +
+                '<div class="relative w-32 h-32 shrink-0">' +
                     '<svg viewBox="0 0 96 96" class="w-full h-full -rotate-90" role="img" aria-label="Assignment pipeline completion chart">' +
-                        '<circle cx="48" cy="48" r="38" fill="none" stroke="#F1F5F9" stroke-width="11"></circle>' +
+                        '<circle cx="48" cy="48" r="38" fill="none" stroke="#F1F5F9" stroke-width="10"></circle>' +
                         arcs +
                     '</svg>' +
                     '<div class="absolute inset-0 flex flex-col items-center justify-center text-center">' +
-                        '<span class="text-xl font-extrabold font-heading text-slate-900 tabular-nums leading-none">' + completionRate + '%</span>' +
-                        '<span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Done</span>' +
+                        '<span class="text-xl font-semibold font-heading text-slate-900 tabular-nums leading-none">' + completionRate + '%</span>' +
+                        '<span class="text-[11px] font-medium text-slate-500 mt-1">Done</span>' +
                     '</div>' +
                 '</div>' +
                 '<div class="flex-1 w-full space-y-3 min-w-0">' + bars + '</div>' +
@@ -107,32 +100,38 @@
             return Math.max(m, item.assigned || 0, item.completed || 0);
         }, 0));
 
-        const cols = months.map(function (m, idx) {
+        const cols = months.map(function (m) {
             const assignedPct = m.assigned > 0 ? Math.max(12, Math.round((m.assigned / maxVal) * 100)) : 6;
             const completedPct = m.completed > 0 ? Math.max(12, Math.round((m.completed / maxVal) * 100)) : 6;
-            const delay = idx * 65;
 
-            return '<div class="flex-1 min-w-0 flex flex-col items-center gap-2 group">' +
-                '<div class="w-full h-36 flex items-end justify-center gap-1.5 px-1 border-b border-slate-100 pb-1">' +
-                    '<div class="w-3 sm:w-4 rounded-t-md chart-bar-y ' + (m.assigned > 0 ? 'bg-emerald-200 group-hover:bg-emerald-300' : 'bg-slate-100') + '" ' +
-                        'style="height: ' + assignedPct + '%; --bar-delay: ' + delay + 'ms;" ' +
+            return '<div class="relative z-10 flex-1 min-w-0 flex flex-col items-center gap-2 group">' +
+                '<div class="w-full h-36 flex items-end justify-center gap-1.5 px-1 pb-0.5">' +
+                    '<div class="w-3 sm:w-4 rounded-t-sm transition-colors ' + (m.assigned > 0 ? 'bg-emerald-200 group-hover:bg-emerald-300' : 'bg-slate-200') + '" ' +
+                        'style="height: ' + assignedPct + '%;" ' +
                         'title="' + ui.esc(m.full_label + ': ' + m.assigned + ' assigned') + '"></div>' +
-                    '<div class="w-3 sm:w-4 rounded-t-md chart-bar-y ' + (m.completed > 0 ? 'bg-brand-700 group-hover:bg-brand-800' : 'bg-slate-100') + '" ' +
-                        'style="height: ' + completedPct + '%; --bar-delay: ' + (delay + 40) + 'ms;" ' +
+                    '<div class="w-3 sm:w-4 rounded-t-sm transition-colors ' + (m.completed > 0 ? 'bg-brand-700 group-hover:bg-brand-800' : 'bg-slate-200') + '" ' +
+                        'style="height: ' + completedPct + '%;" ' +
                         'title="' + ui.esc(m.full_label + ': ' + m.completed + ' completed') + '"></div>' +
                 '</div>' +
                 '<div class="text-center">' +
-                    '<p class="text-[11px] font-bold text-slate-700">' + ui.esc(m.label) + '</p>' +
-                    '<p class="text-[10px] font-medium text-slate-500 tabular-nums">' + m.completed + '/' + m.assigned + '</p>' +
+                    '<p class="text-[11px] font-medium text-slate-700">' + ui.esc(m.label) + '</p>' +
+                    '<p class="text-[10px] text-slate-500 tabular-nums">' + m.completed + '/' + m.assigned + '</p>' +
                 '</div>' +
             '</div>';
         }).join('');
 
         monthlyWrap.innerHTML =
-            '<div class="grid grid-cols-6 gap-2 sm:gap-3 items-end">' + cols + '</div>' +
+            '<div class="relative grid grid-cols-6 gap-2 sm:gap-3 items-end">' +
+                '<div class="col-span-6 absolute inset-x-0 top-0 bottom-10 flex flex-col justify-between pointer-events-none" aria-hidden="true">' +
+                    '<div class="border-b border-dashed border-slate-200/70 w-full"></div>' +
+                    '<div class="border-b border-dashed border-slate-200/70 w-full"></div>' +
+                    '<div class="border-b border-slate-200 w-full"></div>' +
+                '</div>' +
+                cols +
+            '</div>' +
             '<div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">' +
-                '<span>Total items processed: <strong class="text-slate-900 tabular-nums">' + (reports.total_items_processed || 0) + ' unit(s)</strong></span>' +
-                '<span>Total weight collected: <strong class="text-brand-700 tabular-nums">' + (reports.total_weight_kg || 0) + ' kg</strong></span>' +
+                '<span>Total items processed: <strong class="font-semibold text-slate-900 tabular-nums">' + (reports.total_items_processed || 0) + ' unit(s)</strong></span>' +
+                '<span>Total weight collected: <strong class="font-semibold text-brand-700 tabular-nums">' + (reports.total_weight_kg || 0) + ' kg</strong></span>' +
             '</div>';
     }
 
@@ -173,24 +172,24 @@
         const href = '/seller/requests/' + encodeURIComponent(assignment.uuid);
 
         return '<li>' +
-            '<article class="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/70 transition-colors duration-150">' +
+            '<article class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-slate-50/70 transition-colors duration-150">' +
                 '<div class="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">' +
-                    '<div class="w-12 h-12 rounded-xl bg-emerald-50/80 border border-emerald-100 flex flex-col items-center justify-center shrink-0" aria-hidden="true">' +
-                        '<span class="text-sm font-extrabold font-heading text-brand-800 leading-none tabular-nums">' + ui.esc(date.day) + '</span>' +
-                        '<span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 leading-none mt-1">' + ui.esc(date.month.split(' ')[0]) + '</span>' +
+                    '<div class="w-11 h-11 rounded-md bg-slate-50 border border-slate-200 flex flex-col items-center justify-center shrink-0" aria-hidden="true">' +
+                        '<span class="text-sm font-semibold font-heading text-slate-900 leading-none tabular-nums">' + ui.esc(date.day) + '</span>' +
+                        '<span class="text-[10px] font-medium uppercase tracking-wider text-slate-500 leading-none mt-1">' + ui.esc(date.month.split(' ')[0]) + '</span>' +
                     '</div>' +
                     '<div class="min-w-0 flex-1 space-y-1">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
-                            '<a href="' + href + '" class="font-mono text-xs font-bold text-slate-900 hover:text-brand-700 hover:underline">' + ui.esc(ref) + '</a>' +
+                            '<a href="' + href + '" class="font-mono text-xs font-semibold text-brand-800 hover:underline">' + ui.esc(ref) + '</a>' +
                             ui.badge(assignment.status) +
-                            '<span class="text-[11px] font-semibold text-slate-500">' + ui.esc(slot) + '</span>' +
+                            '<span class="text-[11px] font-medium text-slate-500">' + ui.esc(slot) + '</span>' +
                         '</div>' +
-                        '<p class="text-xs sm:text-sm font-semibold text-slate-800 break-words">' + ui.esc(customer) + ' &middot; <span class="font-medium text-slate-600">' + items.length + ' item line(s)</span></p>' +
+                        '<p class="text-xs sm:text-sm font-medium text-slate-900 break-words">' + ui.esc(customer) + ' &middot; <span class="font-normal text-slate-600">' + items.length + ' item line(s)</span></p>' +
                         '<p class="text-xs text-slate-500 break-words leading-relaxed">' + ui.esc(address + ', ' + city + postal) + '</p>' +
                     '</div>' +
                 '</div>' +
                 '<div class="flex items-center justify-end shrink-0">' +
-                    '<a href="' + href + '" class="inline-flex items-center gap-1.5 px-3.5 min-h-[38px] rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:border-brand-600 hover:text-brand-700 hover:bg-emerald-50/50 transition-colors">' +
+                    '<a href="' + href + '" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-colors">' +
                         '<span>Manage</span>' +
                         '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' +
                     '</a>' +

@@ -709,44 +709,120 @@ class DatabaseSeeder extends Seeder
             'created_at' => now()->subDays(4),
         ]);
 
-        // Additional requests (REQ-09 to REQ-16) to provide realistic data depth for pagination:
-        $cities = ['Mumbai', 'Pune', 'Bengaluru', 'Delhi', 'Hyderabad'];
-        $statuses = ['submitted', 'assigned', 'collected', 'completed', 'approved'];
+        // Partner 4: EcoCycle Solutions (Pending Verification for Admin Queue Demo)
+        $partnerUser4 = User::updateOrCreate(
+            ['email' => 'partner4@ecotrace.test'],
+            [
+                'name' => 'Karan Malhotra',
+                'password' => $commonPassword,
+                'role' => 'seller',
+                'phone' => '+91 98204 55119',
+                'status' => 'active',
+                'city' => 'Pune',
+                'postal_code' => '411001',
+            ]
+        );
 
-        for ($i = 9; $i <= 20; $i++) {
+        $partnerProfile4 = PartnerProfile::updateOrCreate(
+            ['user_id' => $partnerUser4->id],
+            [
+                'company_name' => 'EcoCycle Solutions Pvt Ltd',
+                'registration_number' => 'MPCB/EW/PEND/2026/408',
+                'partner_type' => 'collector',
+                'service_areas' => ['Pune', 'Pimpri-Chinchwad'],
+                'verification_status' => 'pending',
+                'verified_at' => null,
+                'verified_by' => null,
+            ]
+        );
+
+        PartnerDocument::create([
+            'partner_profile_id' => $partnerProfile4->id,
+            'document_type' => 'cpcb_license',
+            'document_number' => 'MPCB/EW/PEND/2026/408',
+            'file_path' => 'partner_documents/cpcb_ecoshred_license.pdf',
+            'original_filename' => 'MPCB_EcoCycle_Authorization.pdf',
+            'file_size' => 2178,
+            'mime_type' => 'application/pdf',
+            'expiry_date' => now()->addYears(3)->toDateString(),
+            'verification_status' => 'pending',
+            'reviewed_by' => null,
+            'reviewed_at' => null,
+        ]);
+
+        // Additional requests (REQ-09 to REQ-32) spread across the last 6 months for rich dashboard charts & presentation demos:
+        $cities = ['Mumbai', 'Pune', 'Bengaluru', 'Delhi', 'Hyderabad'];
+        $itemNames = [
+            'Corporate Laptop Lot',
+            'Workstation Desktop Fleet',
+            'LED Monitor & Display Batch',
+            'Server Rack & UPS Units',
+            'Office Printers & Scanners',
+            'Lithium Battery Packs',
+        ];
+
+        for ($i = 9; $i <= 32; $i++) {
             $num = str_pad($i, 2, '0', STR_PAD_LEFT);
-            $status = $statuses[($i % count($statuses))];
-            $city = $cities[($i % count($cities))];
+            $monthsAgo = ($i - 9) % 6; // Spread evenly across last 6 months (0..5)
+            $createdAt = now()->subMonths($monthsAgo)->subDays(($i * 3) % 20);
+            $city = $cities[$i % count($cities)];
+            $itemName = $itemNames[$i % count($itemNames)];
+            $qty = ($i % 5) + 2;
+            $weight = $qty * 6.5;
+            $partnerProfile = ($i % 3 === 0) ? $partnerProfile3 : $partnerProfile1;
+            $partnerActor = ($i % 3 === 0) ? $partnerUser3 : $partnerUser1;
+
+            // Balanced lifecycle states for presentation
+            if ($i <= 12) {
+                $status = 'submitted';
+                $assignStatus = null;
+            } elseif ($i <= 16) {
+                $status = 'assigned';
+                $assignStatus = 'offered'; // Pending offers for Partner dashboard
+            } elseif ($i <= 20) {
+                $status = 'assigned';
+                $assignStatus = ($i % 2 === 0) ? 'accepted' : 'in_transit'; // Active pickups
+            } elseif ($i <= 23) {
+                $status = 'collected';
+                $assignStatus = 'collected';
+            } else {
+                $status = 'completed';
+                $assignStatus = 'completed';
+            }
 
             $req = PickupRequest::create([
                 'reference_no' => "REQ-2026-DEMO{$num}",
                 'user_id' => ($i % 2 === 0) ? $customer1->id : $customer2->id,
-                'pickup_address' => "Plot " . ($i * 12) . ", Industrial Park Sector " . ($i % 7 + 1),
+                'pickup_address' => 'Plot ' . ($i * 12) . ', Industrial Park Sector ' . ($i % 7 + 1),
                 'pickup_city' => $city,
                 'pickup_postal_code' => '4000' . str_pad($i, 2, '0', STR_PAD_LEFT),
-                'preferred_date' => now()->subDays($i % 10)->toDateString(),
-                'preferred_time_slot' => '10:00 - 13:00',
+                'preferred_date' => $createdAt->copy()->addDays(2)->toDateString(),
+                'preferred_time_slot' => ($i % 2 === 0) ? '10:00 - 13:00' : '14:00 - 17:00',
                 'current_status' => $status,
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
             ]);
 
             PickupRequestItem::create([
                 'pickup_request_id' => $req->id,
                 'category_id' => $catDesktop?->id ?? $catComp->id,
-                'item_name' => "Workstation Fleet Batch #{$num}",
-                'quantity' => ($i % 5) + 1,
-                'estimated_weight_kg' => (($i % 5) + 1) * 7.5,
+                'item_name' => "{$itemName} #{$num}",
+                'quantity' => $qty,
+                'estimated_weight_kg' => $weight,
                 'condition' => ($i % 3 === 0) ? 'repairable' : 'scrap',
             ]);
 
-            if (in_array($status, ['assigned', 'collected', 'completed'])) {
+            if ($assignStatus !== null) {
                 $asg = Assignment::create([
                     'pickup_request_id' => $req->id,
-                    'partner_id' => ($i % 2 === 0) ? $partnerProfile1->id : $partnerProfile3->id,
+                    'partner_id' => $partnerProfile->id,
                     'assigned_by' => $admin->id,
-                    'status' => ($status === 'completed') ? 'collected' : $status,
-                    'offered_at' => now()->subDays($i % 10),
-                    'responded_at' => now()->subDays($i % 10),
+                    'status' => $assignStatus,
+                    'offered_at' => $createdAt->copy()->addHours(3),
+                    'responded_at' => $assignStatus === 'offered' ? null : $createdAt->copy()->addHours(6),
                     'notes' => "Assigned to regional logistics unit for {$city}.",
+                    'created_at' => $createdAt->copy()->addHours(3),
+                    'updated_at' => $createdAt->copy()->addHours(6),
                 ]);
 
                 if (in_array($status, ['collected', 'completed'])) {
@@ -754,26 +830,30 @@ class DatabaseSeeder extends Seeder
                         'pickup_request_id' => $req->id,
                         'assignment_id' => $asg->id,
                         'event_type' => 'collected',
-                        'event_time' => now()->subDays($i % 8),
-                        'actor_id' => $partnerUser1->id,
-                        'actual_quantity_collected' => ($i % 5) + 1,
-                        'actual_weight_kg' => (($i % 5) + 1) * 7.5,
+                        'event_time' => $createdAt->copy()->addDays(2),
+                        'actor_id' => $partnerActor->id,
+                        'actual_quantity_collected' => $qty,
+                        'actual_weight_kg' => $weight,
                         'collector_signature_token' => "SIG-TOKEN-{$city}-{$num}",
                         'customer_acknowledgement' => true,
                         'notes' => 'Weighed, verified, and loaded into transit containers.',
+                        'created_at' => $createdAt->copy()->addDays(2),
                     ]);
                 }
 
-                if ($status === 'completed') {
+                // Leave DEMO30, DEMO31, DEMO32 without ProcessingOutcome so Admin can demo live certificate generation!
+                if ($status === 'completed' && $i < 30) {
                     ProcessingOutcome::create([
                         'pickup_request_id' => $req->id,
-                        'partner_id' => $partnerProfile1->id,
-                        'outcome_type' => 'recycled_materials',
-                        'quantity' => ($i % 5) + 1,
+                        'partner_id' => $partnerProfile->id,
+                        'outcome_type' => ($i % 2 === 0) ? 'recycled_materials' : 'refurbished_reused',
+                        'quantity' => $qty,
                         'recovered_materials_summary' => 'Recovered Copper, Tin, Aluminum and Engineering Thermoplastics',
                         'details' => "Processed under certified SPCB e-waste teardown facility in {$city}.",
                         'certificate_reference' => "CERT-2026-DEMO{$num}",
                         'recorded_by' => $admin->id,
+                        'created_at' => $createdAt->copy()->addDays(3),
+                        'updated_at' => $createdAt->copy()->addDays(3),
                     ]);
                 }
             }
@@ -784,7 +864,7 @@ class DatabaseSeeder extends Seeder
                 'to_status' => $status,
                 'actor_id' => $admin->id,
                 'reason' => "Lifecycle state updated to {$status}",
-                'created_at' => now()->subDays($i % 10),
+                'created_at' => $createdAt,
             ]);
         }
 
